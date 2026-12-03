@@ -1,0 +1,6 @@
+{
+  "name": "LAYERSCART",
+  "description": "Indian streetwear brand crafting printed mobile covers and heavyweight graphic oversized T-shirts. Everyday fits, bigger dreams. Est. 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

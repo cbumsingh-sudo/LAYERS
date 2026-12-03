@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Brand Palette — edit these CSS variables to re-theme the entire store */
+  --color-bg: #0A0A0A;
+  --color-surface: #121212;
+  --color-surface-elevated: #181818;
+  --color-accent: #B3141B;
+  --color-accent-bright: #D7191F;
+  --color-cream: #F3E9DC;
+  --color-cream-muted: #B8AEA0;
+  --color-border: rgba(243, 233, 220, 0.12);
+  --color-border-strong: rgba(243, 233, 220, 0.24);
+  --color-border-accent: rgba(215, 25, 31, 0.45);
+
+  /* Typography Stacks */
+  --font-display: 'Bebas Neue', Impact, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-cream);
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-brand-wide {
+  font-family: var(--font-sans);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+/* Subtle analog film grain overlay */
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Marquee animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle ambient hero crimson glow pulse */
+@keyframes crimson-breathe {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06) translate3d(0, -8px, 0);
+  }
+}
+
+.animate-crimson-glow {
+  animation: crimson-breathe 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-crimson-glow {
+    animation: none;
+  }
+}
