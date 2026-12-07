@@ -37,3 +37,28 @@ create table if not exists public.admin_settings (
 -- Netlify Functions authenticate using SUPABASE_SERVICE_ROLE_KEY on the server.
 alter table public.orders enable row level security;
 alter table public.admin_settings enable row level security;
+
+-- Stores admin-edited pricing, overrides, and newly added products
+create table if not exists public.products (
+  id text primary key,
+  slug text not null unique,
+  name text not null,
+  category text not null check (category in ('tshirts', 'covers', 'custom')),
+  category_label text not null,
+  price integer not null check (price > 0),
+  compare_at_price integer,
+  tag text not null default 'Drop 01',
+  is_new boolean not null default false,
+  release_order integer not null default 1,
+  tagline text not null default '',
+  description text not null default '',
+  specs jsonb not null default '[]'::jsonb,
+  image text,
+  artwork_variant text not null default 'photo',
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_products_release_order on public.products (release_order desc);
+alter table public.products enable row level security;

@@ -18,6 +18,7 @@ export interface CustomCoverPayload {
 }
 
 interface CustomCoverSectionProps {
+  customCoverPrice?: number;
   onAddCustomCover: (payload: CustomCoverPayload) => void;
 }
 
@@ -40,7 +41,10 @@ function clampOffset(val: number): number {
   return Math.max(MIN_OFFSET, Math.min(MAX_OFFSET, Math.round(val)));
 }
 
-export function CustomCoverSection({ onAddCustomCover }: CustomCoverSectionProps) {
+export function CustomCoverSection({
+  customCoverPrice = 699,
+  onAddCustomCover,
+}: CustomCoverSectionProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const caseFrameRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef<{
@@ -501,7 +505,9 @@ export function CustomCoverSection({ onAddCustomCover }: CustomCoverSectionProps
                 ) : saving ? (
                   <span>Saving Original Photo...</span>
                 ) : (
-                  <span>Add Custom Cover to Cart — ₹699</span>
+                  <span>
+                    Add Custom Cover to Cart — ₹{customCoverPrice.toLocaleString('en-IN')}
+                  </span>
                 )}
               </button>
             </div>

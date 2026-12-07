@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import {
   FREE_SHIPPING_THRESHOLD_INR,
-  SERVER_PRODUCT_CATALOG,
+  getEffectiveServerCatalog,
   STANDARD_SHIPPING_FEE_INR,
 } from './_catalog';
 import { insertOrderRow, isDatabaseConfigured, StoredOrderItem } from './_db';
@@ -124,6 +124,7 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse({ ok: false, error: 'Select Razorpay or Cash on Delivery.' }, 400);
   }
 
+  const activeCatalog = await getEffectiveServerCatalog();
   let subtotalInr = 0;
   const verifiedItems: StoredOrderItem[] = [];
 
@@ -131,9 +132,9 @@ export default async function handler(req: Request): Promise<Response> {
     if (!item || typeof item.productId !== 'string') {
       return jsonResponse({ ok: false, error: 'Invalid cart item.' }, 400);
     }
-    const catalogItem = SERVER_PRODUCT_CATALOG[item.productId];
+    const catalogItem = activeCatalog[item.productId];
     if (!catalogItem) {
-      return jsonResponse({ ok: false, error: `Unknown product: ${item.productId}` }, 400);
+      return jsonResponse({ ok: false, error: `Unknown or unavailable product: ${item.productId}` }, 400);
     }
     const qty = Number(item.quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > 20) {

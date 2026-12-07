@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminPage } from './components/AdminPage';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogSection } from './components/CatalogSection';
@@ -17,6 +17,11 @@ import { QuickViewModal } from './components/QuickViewModal';
 import { WhyLayerscartSection } from './components/WhyLayerscartSection';
 import { PRODUCTS } from './data/products';
 import { CartItem, Product, ProductCategory, SortOption } from './types';
+import {
+  DbProductRow,
+  DEFAULT_CUSTOM_COVER_PRICE,
+  mergeCatalogWithDbProducts,
+} from './utils/catalogSync';
 import {
   clearAllOriginalCoverAssets,
   deleteOriginalCoverAsset,
@@ -42,6 +47,8 @@ function loadCartFromStorage(): CartItem[] {
 }
 
 export default function App() {
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>(PRODUCTS);
+  const [customCoverPrice, setCustomCoverPrice] = useState<number>(DEFAULT_CUSTOM_COVER_PRICE);
   const [cart, setCart] = useState<CartItem[]>(loadCartFromStorage);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<'all' | ProductCategory>('all');
@@ -70,6 +77,29 @@ export default function App() {
       // Ignore storage quota issues for large custom data URLs
     }
   }, [cart]);
+
+  const refreshCatalog = useCallback(async () => {
+    try {
+      const res = await fetch('/api/products');
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) return;
+      const data = (await res.json()) as { ok?: boolean; products?: DbProductRow[] };
+      if (data.ok && Array.isArray(data.products) && data.products.length > 0) {
+        const merged = mergeCatalogWithDbProducts(data.products);
+        setCatalogProducts(merged.products);
+        setCustomCoverPrice(merged.customCoverPrice);
+      } else if (data.ok && Array.isArray(data.products) && data.products.length === 0) {
+        setCatalogProducts(PRODUCTS);
+        setCustomCoverPrice(DEFAULT_CUSTOM_COVER_PRICE);
+      }
+    } catch {
+      // Keep default catalog if offline / preview
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCatalog();
+  }, [refreshCatalog]);
 
   // Sync browser back/forward navigation for product, policy & admin pages
   useEffect(() => {
@@ -121,13 +151,16 @@ export default function App() {
   };
 
   const activeProduct = useMemo(
-    () => (activeProductSlug ? PRODUCTS.find((p) => p.slug === activeProductSlug) ?? null : null),
-    [activeProductSlug]
+    () =>
+      activeProductSlug
+        ? catalogProducts.find((p) => p.slug === activeProductSlug) ?? null
+        : null,
+    [activeProductSlug, catalogProducts]
   );
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const filtered = PRODUCTS.filter((item) => {
+    const filtered = catalogProducts.filter((item) => {
       const matchesCategory = activeCategory === 'all' || item.category === activeCategory;
       const matchesQuery =
         !query ||
@@ -143,7 +176,7 @@ export default function App() {
       if (sortBy === 'price-desc') return b.price - a.price;
       return b.releaseOrder - a.releaseOrder;
     });
-  }, [activeCategory, searchQuery, sortBy]);
+  }, [activeCategory, searchQuery, sortBy, catalogProducts]);
 
   const handleAddToCart = (product: Product, variant: string, quantity = 1) => {
     const cartItemId = `${product.id}__${variant}`;
@@ -183,7 +216,7 @@ export default function App() {
         slug: 'custom-cover',
         name: 'Custom Printed Cover',
         category: 'custom',
-        price: 699,
+        price: customCoverPrice,
         quantity: 1,
         variant: payload.phoneModel,
         artworkVariant: 'custom-upload',
@@ -245,7 +278,10 @@ export default function App() {
       />
 
       {isAdminView ? (
-        <AdminPage onBackToStore={navigateHome} />
+        <AdminPage
+          onBackToStore={navigateHome}
+          onCatalogUpdated={() => void refreshCatalog()}
+        />
       ) : activePolicyPage ? (
         <PolicyPages
           activePage={activePolicyPage}
@@ -255,7 +291,7 @@ export default function App() {
       ) : activeProduct ? (
         <ProductDetailPage
           product={activeProduct}
-          relatedProducts={PRODUCTS.filter((p) => p.id !== activeProduct.id)}
+          relatedProducts={catalogProducts.filter((p) => p.id !== activeProduct.id)}
           onBack={navigateHome}
           onAddToCart={handleAddToCart}
           onSelectProduct={openProductPage}
@@ -283,7 +319,10 @@ export default function App() {
               )
             }
           />
-          <CustomCoverSection onAddCustomCover={handleAddCustomCover} />
+          <CustomCoverSection
+            customCoverPrice={customCoverPrice}
+            onAddCustomCover={handleAddCustomCover}
+          />
           <WhyLayerscartSection />
           <InstagramFeedSection />
           <OurStorySection />

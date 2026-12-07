@@ -14,7 +14,9 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  Tag,
 } from 'lucide-react';
+import { AdminProductsTab } from './AdminProductsTab';
 
 type AuthMode = 'loading' | 'env' | 'claimed' | 'setup_required' | 'db_missing' | 'offline_preview';
 
@@ -103,11 +105,13 @@ function formatDateTime(iso: string): string {
 
 interface AdminPageProps {
   onBackToStore: () => void;
+  onCatalogUpdated: () => void;
 }
 
-export function AdminPage({ onBackToStore }: AdminPageProps) {
+export function AdminPage({ onBackToStore, onCatalogUpdated }: AdminPageProps) {
   // Keep admin token strictly in React memory (never persisted to localStorage/sessionStorage)
   const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'orders' | 'products'>('orders');
   const [authMode, setAuthMode] = useState<AuthMode>('loading');
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
@@ -344,21 +348,23 @@ export function AdminPage({ onBackToStore }: AdminPageProps) {
               <span>Back to Store</span>
             </button>
             <h1 className="font-display text-4xl tracking-wide text-[var(--color-cream)] sm:text-5xl">
-              ORDERS ADMIN
+              STORE ADMIN
             </h1>
           </div>
 
           {adminToken && (
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => void fetchOrders(adminToken)}
-                disabled={ordersLoading}
-                className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 text-xs uppercase tracking-[0.16em] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] disabled:opacity-60"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${ordersLoading ? 'animate-spin' : ''}`} />
-                <span>Refresh</span>
-              </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {activeTab === 'orders' && (
+                <button
+                  type="button"
+                  onClick={() => void fetchOrders(adminToken)}
+                  disabled={ordersLoading}
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-4 text-xs uppercase tracking-[0.16em] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] disabled:opacity-60"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${ordersLoading ? 'animate-spin' : ''}`} />
+                  <span>Refresh</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -517,6 +523,46 @@ export function AdminPage({ onBackToStore }: AdminPageProps) {
           </div>
         ) : (
           <div className="space-y-6">
+            {/* Admin Section Tabs */}
+            <div className="flex flex-wrap gap-2 border-b border-[var(--color-border)] pb-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab('orders')}
+                className={`inline-flex min-h-[44px] items-center gap-2 border px-4 text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
+                  activeTab === 'orders'
+                    ? 'border-[var(--color-accent-bright)] bg-[var(--color-accent-bright)] text-[var(--color-cream)]'
+                    : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-cream-muted)] hover:text-[var(--color-cream)]'
+                }`}
+              >
+                <Package className="h-4 w-4" />
+                <span>Orders ({orders.length})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('products')}
+                className={`inline-flex min-h-[44px] items-center gap-2 border px-4 text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
+                  activeTab === 'products'
+                    ? 'border-[var(--color-accent-bright)] bg-[var(--color-accent-bright)] text-[var(--color-cream)]'
+                    : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-cream-muted)] hover:text-[var(--color-cream)]'
+                }`}
+              >
+                <Tag className="h-4 w-4" />
+                <span>Products &amp; Pricing</span>
+              </button>
+            </div>
+
+            {activeTab === 'products' ? (
+              <AdminProductsTab
+                adminToken={adminToken}
+                onUnauthorized={() => {
+                  setAdminToken(null);
+                  setAuthError('Session expired. Please sign in again.');
+                }}
+                onCatalogUpdated={onCatalogUpdated}
+              />
+            ) : (
+              <>
             {/* KPI Metrics */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
               <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
@@ -914,6 +960,8 @@ export function AdminPage({ onBackToStore }: AdminPageProps) {
                   );
                 })}
               </div>
+            )}
+              </>
             )}
           </div>
         )}

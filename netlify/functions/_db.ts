@@ -293,3 +293,97 @@ export function verifyAdminBearerToken(req: Request): boolean {
     return false;
   }
 }
+
+export interface StoredProductRow {
+  id: string;
+  slug: string;
+  name: string;
+  category: 'tshirts' | 'covers' | 'custom';
+  category_label: string;
+  price: number;
+  compare_at_price?: number | null;
+  tag: string;
+  is_new: boolean;
+  release_order: number;
+  tagline: string;
+  description: string;
+  specs: string[];
+  image?: string | null;
+  artwork_variant: string;
+  active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export async function listStoredProducts(): Promise<{
+  products: StoredProductRow[];
+  tableReady: boolean;
+}> {
+  if (!isDatabaseConfigured()) {
+    return { products: [], tableReady: false };
+  }
+
+  const params = new URLSearchParams({
+    select: '*',
+    order: 'release_order.desc',
+    limit: '250',
+  });
+  const res = await fetch(getSupabaseRestUrl(`products?${params.toString()}`), {
+    method: 'GET',
+    headers: getSupabaseHeaders(),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    if (res.status === 404 || errText.includes('PGRST205') || errText.includes('Could not find the table')) {
+      return { products: [], tableReady: false };
+    }
+    throw formatSupabaseError('query products', res.status, errText);
+  }
+
+  const rows = (await res.json()) as StoredProductRow[];
+  return { products: Array.isArray(rows) ? rows : [], tableReady: true };
+}
+
+export async function upsertStoredProduct(
+  row: Omit<StoredProductRow, 'created_at' | 'updated_at'>
+): Promise<StoredProductRow> {
+  const params = new URLSearchParams({ on_conflict: 'id' });
+  const res = await fetch(getSupabaseRestUrl(`products?${params.toString()}`), {
+    method: 'POST',
+    headers: {
+      ...getSupabaseHeaders(),
+      Prefer: 'resolution=merge-duplicates,return=representation',
+    },
+    body: JSON.stringify({
+      ...row,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw formatSupabaseError('upsert product', res.status, errText);
+  }
+
+  const data = (await res.json()) as StoredProductRow[];
+  return data[0];
+}
+
+export async function deleteStoredProduct(id: string): Promise<boolean> {
+  const params = new URLSearchParams({ id: `eq.${id}` });
+  const res = await fetch(getSupabaseRestUrl(`products?${params.toString()}`), {
+    method: 'DELETE',
+    headers: {
+      ...getSupabaseHeaders(),
+      Prefer: 'return=minimal',
+    },
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw formatSupabaseError('delete product', res.status, errText);
+  }
+
+  return true;
+}

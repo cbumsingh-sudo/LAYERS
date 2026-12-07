@@ -1,3 +1,5 @@
+import { listStoredProducts } from './_db';
+
 export interface ServerProductEntry {
   id: string;
   name: string;
@@ -64,3 +66,27 @@ export const SERVER_PRODUCT_CATALOG: Record<string, ServerProductEntry> = {
 
 export const FREE_SHIPPING_THRESHOLD_INR = 1499;
 export const STANDARD_SHIPPING_FEE_INR = 79;
+
+export async function getEffectiveServerCatalog(): Promise<Record<string, ServerProductEntry>> {
+  const merged: Record<string, ServerProductEntry> = { ...SERVER_PRODUCT_CATALOG };
+
+  try {
+    const { products } = await listStoredProducts();
+    for (const row of products) {
+      if (!row.active) {
+        delete merged[row.id];
+        continue;
+      }
+      merged[row.id] = {
+        id: row.id,
+        name: row.name,
+        priceInr: row.price,
+        category: row.category,
+      };
+    }
+  } catch {
+    // Fall back to default built-in catalog if DB query fails
+  }
+
+  return merged;
+}
