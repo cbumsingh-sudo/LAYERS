@@ -1,0 +1,262 @@
+import crypto from 'node:crypto';
+
+export const ALLOWED_ORDER_STATUSES = [
+  'pending_payment',
+  'confirmed_cod',
+  'paid',
+  'printing',
+  'shipped',
+  'delivered',
+  'cancelled',
+] as const;
+
+export type OrderStatus = (typeof ALLOWED_ORDER_STATUSES)[number];
+
+export interface StoredOrderItem {
+  productId: string;
+  name: string;
+  unitPriceInr: number;
+  quantity: number;
+  variant: string;
+  customFinish?: string;
+  customCaption?: string;
+  customZoom?: number;
+  customOffsetX?: number;
+  customOffsetY?: number;
+  customFileName?: string;
+  customOriginalPhoto?: string;
+}
+
+export interface StoredOrderRow {
+  order_number: string;
+  customer_name: string;
+  customer_phone: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  payment_method: 'razorpay' | 'cod';
+  status: OrderStatus;
+  subtotal_inr: number;
+  shipping_fee_inr: number;
+  discount_inr: number;
+  total_inr: number;
+  razorpay_order_id?: string | null;
+  razorpay_payment_id?: string | null;
+  tracking_note?: string | null;
+  items: StoredOrderItem[];
+  created_at: string;
+  updated_at: string;
+}
+
+export function isDatabaseConfigured(): boolean {
+  return Boolean(
+    process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  );
+}
+
+function getSupabaseHeaders(): Record<string, string> {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
+  return {
+    apikey: serviceKey,
+    Authorization: `Bearer ${serviceKey}`,
+    'Content-Type': 'application/json',
+  };
+}
+
+function getSupabaseRestUrl(path: string): string {
+  const base = (process.env.SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
+  return `${base}/rest/v1/${path}`;
+}
+
+export async function insertOrderRow(row: Omit<StoredOrderRow, 'created_at' | 'updated_at'>): Promise<StoredOrderRow> {
+  const res = await fetch(getSupabaseRestUrl('orders'), {
+    method: 'POST',
+    headers: {
+      ...getSupabaseHeaders(),
+      Prefer: 'return=representation',
+    },
+    body: JSON.stringify(row),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Database insert failed (${res.status}): ${errText}`);
+  }
+
+  const data = (await res.json()) as StoredOrderRow[];
+  return data[0];
+}
+
+export async function updateOrderByNumber(
+  orderNumber: string,
+  patch: Partial<Pick<StoredOrderRow, 'status' | 'razorpay_payment_id' | 'tracking_note'>>
+): Promise<StoredOrderRow | null> {
+  const params = new URLSearchParams({
+    order_number: `eq.${orderNumber}`,
+  });
+  const res = await fetch(getSupabaseRestUrl(`orders?${params.toString()}`), {
+    method: 'PATCH',
+    headers: {
+      ...getSupabaseHeaders(),
+      Prefer: 'return=representation',
+    },
+    body: JSON.stringify({
+      ...patch,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Database update failed (${res.status}): ${errText}`);
+  }
+
+  const data = (await res.json()) as StoredOrderRow[];
+  return data[0] ?? null;
+}
+
+export async function listAllOrders(): Promise<StoredOrderRow[]> {
+  const params = new URLSearchParams({
+    select: '*',
+    order: 'created_at.desc',
+    limit: '200',
+  });
+  const res = await fetch(getSupabaseRestUrl(`orders?${params.toString()}`), {
+    method: 'GET',
+    headers: getSupabaseHeaders(),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Database query failed (${res.status}): ${errText}`);
+  }
+
+  return (await res.json()) as StoredOrderRow[];
+}
+
+export async function findOrderByNumberAndPhone(
+  orderNumber: string,
+  phone: string
+): Promise<StoredOrderRow | null> {
+  const params = new URLSearchParams({
+    select:
+      'order_number,customer_name,customer_phone,city,state,pincode,payment_method,status,subtotal_inr,shipping_fee_inr,discount_inr,total_inr,tracking_note,items,created_at,updated_at',
+    order_number: `eq.${orderNumber}`,
+    customer_phone: `eq.${phone}`,
+    limit: '1',
+  });
+  const res = await fetch(getSupabaseRestUrl(`orders?${params.toString()}`), {
+    method: 'GET',
+    headers: getSupabaseHeaders(),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Database query failed (${res.status}): ${errText}`);
+  }
+
+  const rows = (await res.json()) as StoredOrderRow[];
+  return rows[0] ?? null;
+}
+
+export async function getClaimedAdminHash(): Promise<string | null> {
+  const params = new URLSearchParams({
+    select: 'password_hash',
+    id: 'eq.primary_admin',
+    limit: '1',
+  });
+  const res = await fetch(getSupabaseRestUrl(`admin_settings?${params.toString()}`), {
+    method: 'GET',
+    headers: getSupabaseHeaders(),
+  });
+  if (!res.ok) return null;
+  const rows = (await res.json()) as Array<{ password_hash: string }>;
+  return rows[0]?.password_hash ?? null;
+}
+
+export async function saveClaimedAdminHash(passwordHash: string): Promise<boolean> {
+  const res = await fetch(getSupabaseRestUrl('admin_settings'), {
+    method: 'POST',
+    headers: {
+      ...getSupabaseHeaders(),
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify({
+      id: 'primary_admin',
+      password_hash: passwordHash,
+    }),
+  });
+  return res.ok;
+}
+
+export function hashPasswordScrypt(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+export function verifyPasswordScrypt(password: string, storedHash: string): boolean {
+  const [salt, expectedHex] = storedHash.split(':');
+  if (!salt || !expectedHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const expected = Buffer.from(expectedHex, 'hex');
+  return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+}
+
+// Ephemeral fallback key if neither ADMIN_SESSION_SECRET nor ADMIN_PASSWORD is configured
+const EPHEMERAL_FALLBACK_KEY = crypto.randomBytes(32).toString('hex');
+
+function getTokenSigningKey(): string {
+  const explicit = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (explicit) return explicit;
+  const adminPwd = process.env.ADMIN_PASSWORD?.trim();
+  if (adminPwd) {
+    return crypto.createHmac('sha256', 'layerscart-admin-session-v1').update(adminPwd).digest('hex');
+  }
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (serviceKey) {
+    return crypto.createHmac('sha256', 'layerscart-admin-session-v1').update(serviceKey).digest('hex');
+  }
+  return EPHEMERAL_FALLBACK_KEY;
+}
+
+export function createAdminBearerToken(): string {
+  const exp = Date.now() + 12 * 60 * 60 * 1000; // 12h session
+  const payload = Buffer.from(JSON.stringify({ role: 'admin', exp }), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getTokenSigningKey())
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifyAdminBearerToken(req: Request): boolean {
+  const auth = req.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) return false;
+  const token = auth.slice(7).trim();
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return false;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getTokenSigningKey())
+    .update(payload)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return false;
+  }
+
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      role?: string;
+      exp?: number;
+    };
+    return decoded.role === 'admin' && typeof decoded.exp === 'number' && decoded.exp > Date.now();
+  } catch {
+    return false;
+  }
+}

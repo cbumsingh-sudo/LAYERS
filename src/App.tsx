@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AdminPage } from './components/AdminPage';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogSection } from './components/CatalogSection';
 import { CategoriesSection } from './components/CategoriesSection';
-import { CustomCoverSection } from './components/CustomCoverSection';
+import { CustomCoverPayload, CustomCoverSection } from './components/CustomCoverSection';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { InstagramFeedSection } from './components/InstagramFeedSection';
@@ -15,6 +16,10 @@ import { QuickViewModal } from './components/QuickViewModal';
 import { WhyLayerscartSection } from './components/WhyLayerscartSection';
 import { PRODUCTS } from './data/products';
 import { CartItem, Product, ProductCategory, SortOption } from './types';
+import {
+  clearAllOriginalCoverAssets,
+  deleteOriginalCoverAsset,
+} from './utils/customCoverStorage';
 
 const CART_STORAGE_KEY = 'layerscart_cart_v1';
 
@@ -36,6 +41,9 @@ export default function App() {
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [searchQuery, setSearchQuery] = useState('');
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [isAdminView, setIsAdminView] = useState<boolean>(
+    () => window.location.hash === '#admin'
+  );
   const [activeProductSlug, setActiveProductSlug] = useState<string | null>(() => {
     const hash = window.location.hash;
     if (hash.startsWith('#product/')) {
@@ -53,10 +61,11 @@ export default function App() {
     }
   }, [cart]);
 
-  // Sync browser back/forward navigation for product pages
+  // Sync browser back/forward navigation for product & admin pages
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash;
+      setIsAdminView(hash === '#admin');
       if (hash.startsWith('#product/')) {
         setActiveProductSlug(hash.replace('#product/', ''));
       } else {
@@ -68,14 +77,24 @@ export default function App() {
   }, []);
 
   const openProductPage = (product: Product) => {
+    setIsAdminView(false);
     setActiveProductSlug(product.slug);
     window.history.pushState(null, '', `#product/${product.slug}`);
   };
 
+  const openAdminPage = () => {
+    setActiveProductSlug(null);
+    setIsAdminView(true);
+    window.history.pushState(null, '', '#admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navigateHome = () => {
-    if (activeProductSlug) {
+    if (activeProductSlug || isAdminView) {
       setActiveProductSlug(null);
+      setIsAdminView(false);
       window.history.pushState(null, '', '#top');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -132,12 +151,7 @@ export default function App() {
     setIsCartOpen(true);
   };
 
-  const handleAddCustomCover = (payload: {
-    phoneModel: string;
-    finish: string;
-    previewUrl: string;
-    caption: string;
-  }) => {
+  const handleAddCustomCover = (payload: CustomCoverPayload) => {
     const customId = `custom__${payload.phoneModel}__${payload.finish}__${Date.now()}`;
     setCart((prev) => [
       ...prev,
@@ -154,25 +168,42 @@ export default function App() {
         customPreviewUrl: payload.previewUrl,
         customFinish: payload.finish,
         customCaption: payload.caption || undefined,
+        customAssetId: payload.customAssetId,
+        customMeta: payload.customMeta,
       },
     ]);
     setIsCartOpen(true);
   };
 
   const handleUpdateQty = (cartItemId: string, delta: number) => {
-    setCart((prev) =>
-      prev
+    setCart((prev) => {
+      const target = prev.find((i) => i.cartItemId === cartItemId);
+      if (target && target.quantity + delta <= 0 && target.customAssetId) {
+        void deleteOriginalCoverAsset(target.customAssetId);
+      }
+      return prev
         .map((item) =>
           item.cartItemId === cartItemId
             ? { ...item, quantity: item.quantity + delta }
             : item
         )
-        .filter((item) => item.quantity > 0)
-    );
+        .filter((item) => item.quantity > 0);
+    });
   };
 
   const handleRemoveItem = (cartItemId: string) => {
-    setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+    setCart((prev) => {
+      const target = prev.find((i) => i.cartItemId === cartItemId);
+      if (target?.customAssetId) {
+        void deleteOriginalCoverAsset(target.customAssetId);
+      }
+      return prev.filter((item) => item.cartItemId !== cartItemId);
+    });
+  };
+
+  const handleClearCart = () => {
+    void clearAllOriginalCoverAssets();
+    setCart([]);
   };
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -191,7 +222,9 @@ export default function App() {
         onNavigateHome={navigateHome}
       />
 
-      {activeProduct ? (
+      {isAdminView ? (
+        <AdminPage onBackToStore={navigateHome} />
+      ) : activeProduct ? (
         <ProductDetailPage
           product={activeProduct}
           relatedProducts={PRODUCTS.filter((p) => p.id !== activeProduct.id)}
@@ -233,6 +266,7 @@ export default function App() {
       <Footer
         onSelectCategory={setActiveCategory}
         onNavigateHome={navigateHome}
+        onOpenAdmin={openAdminPage}
       />
 
       <QuickViewModal
@@ -248,7 +282,7 @@ export default function App() {
         onClose={() => setIsCartOpen(false)}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
-        onClearCart={() => setCart([])}
+        onClearCart={handleClearCart}
       />
     </div>
   );

@@ -35,13 +35,30 @@ export function OurStorySection() {
           “{TAGLINES.poem}”
         </blockquote>
 
-        <p className="font-serif-editorial mx-auto mt-8 max-w-2xl text-base leading-loose text-[var(--color-cream-muted)] sm:text-lg">
-          Born in 2026 out of late-night sketchbooks and India’s underground street aesthetic,
-          LAYERSCART turns the two things you carry everywhere—your fit and your phone—into
-          wearable poetry. From heavyweight 240GSM boxy silhouettes to matte-armored mobile art,
-          every piece is crafted in small batches because{' '}
-          <span className="italic text-[var(--color-cream)]">{TAGLINES.rare}</span>
-        </p>
+        <div className="font-serif-editorial mx-auto mt-8 max-w-2xl space-y-5 text-base leading-relaxed text-[var(--color-cream-muted)] sm:text-lg sm:leading-loose">
+          <p>
+            I’m Shivam Kumar, and when I started Layerscart in 2026, I didn’t have a fashion degree
+            in my pocket—just a relentless eye for craft, and a refusal to settle for ordinary.
+          </p>
+          <p>
+            Coming from an industrial background, two things always bothered me deeply: t-shirts
+            that fade and lose their soul after just a few washes, and mobile covers whose prints
+            peel away or whose grip gives up too soon. When I decided Layerscart would bring
+            together crisp prints and heavyweight embroidered tees alongside precision-crafted
+            mobile covers, vendor after vendor walked away—because holding both worlds to the
+            highest standard meant double the time, double the patience, and twice the effort.
+          </p>
+          <p>
+            Through closed doors, rejections, and boxes of failed samples, I refused to cut a
+            single corner. After months of testing, tearing down, and refining every detail,
+            Layerscart was born—built for people who care deeply about originality and lasting
+            quality in everything they carry, from the shirt on their back to the phone in their
+            hand.
+          </p>
+          <p className="pt-2 text-base italic text-[var(--color-cream)] sm:text-lg">
+            — Shivam Kumar, Founder, Layerscart
+          </p>
+        </div>
 
         <p className="mt-8 text-xs uppercase tracking-[0.3em] text-[var(--color-accent-bright)]">
           {TAGLINES.hero} <span aria-hidden="true">·</span> {TAGLINES.carry}

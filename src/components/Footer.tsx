@@ -7,9 +7,10 @@ import { BrandLogo } from './BrandLogo';
 interface FooterProps {
   onSelectCategory: (cat: 'all' | ProductCategory) => void;
   onNavigateHome: () => void;
+  onOpenAdmin: () => void;
 }
 
-export function Footer({ onSelectCategory, onNavigateHome }: FooterProps) {
+export function Footer({ onSelectCategory, onNavigateHome, onOpenAdmin }: FooterProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
@@ -300,7 +301,16 @@ export function Footer({ onSelectCategory, onNavigateHome }: FooterProps) {
 
         {/* Bottom Copyright */}
         <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-cream-muted)] sm:flex-row">
-          <p>© 2026 Layerscart. All rights reserved.</p>
+          <div className="flex items-center gap-4">
+            <p>© 2026 Layerscart. All rights reserved.</p>
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="text-[11px] uppercase tracking-[0.16em] text-[var(--color-cream-muted)]/70 transition-colors hover:text-[var(--color-accent-bright)]"
+            >
+              Admin
+            </button>
+          </div>
           <p className="font-serif-editorial italic">{TAGLINES.rare}</p>
         </div>
       </div>

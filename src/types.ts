@@ -30,6 +30,19 @@ export interface Product {
   accentHex?: string;
 }
 
+export interface CustomCoverMeta {
+  assetId: string;
+  fileName: string;
+  mimeType: string;
+  fileSizeBytes: number;
+  naturalWidth: number;
+  naturalHeight: number;
+  zoom: number;
+  offsetX: number; // percentage -50 to 50
+  offsetY: number; // percentage -50 to 50
+  isUserUpload: boolean;
+}
+
 export interface CartItem {
   cartItemId: string;
   productId: string;
@@ -44,6 +57,8 @@ export interface CartItem {
   customPreviewUrl?: string;
   customFinish?: string;
   customCaption?: string;
+  customAssetId?: string;
+  customMeta?: CustomCoverMeta;
 }
 
 export interface InstagramPost {
