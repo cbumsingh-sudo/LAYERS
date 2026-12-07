@@ -60,11 +60,19 @@ export function isDatabaseConfigured(): boolean {
 
 function getSupabaseHeaders(): Record<string, string> {
   const serviceKey = cleanEnv('SUPABASE_SERVICE_ROLE_KEY');
-  return {
+  const headers: Record<string, string> = {
     apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
     'Content-Type': 'application/json',
+    'User-Agent': 'Layerscart-Netlify-Server/1.0',
   };
+
+  // Legacy Supabase service_role keys are JWTs (start with "eyJ") and use Bearer auth.
+  // Modern Supabase secret keys ("sb_secret_...") are NOT JWTs and MUST only be sent via "apikey".
+  if (serviceKey && !serviceKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+
+  return headers;
 }
 
 function getSupabaseRestUrl(path: string): string {
@@ -73,6 +81,26 @@ function getSupabaseRestUrl(path: string): string {
     base = `https://${base}`;
   }
   return `${base}/rest/v1/${path}`;
+}
+
+function formatSupabaseError(action: string, status: number, errText: string): Error {
+  const key = cleanEnv('SUPABASE_SERVICE_ROLE_KEY');
+  if (key.startsWith('sb_publishable_')) {
+    return new Error(
+      'Netlify has a Supabase Publishable key (sb_publishable_...) in SUPABASE_SERVICE_ROLE_KEY. Replace it with the Secret key (sb_secret_... or service_role) and redeploy.'
+    );
+  }
+  if (status === 401 || status === 403) {
+    return new Error(
+      `Supabase authorization failed (${status}): Check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (use the secret / service_role key, not anon/publishable). Details: ${errText.slice(0, 180)}`
+    );
+  }
+  if (status === 404 || errText.includes('PGRST205') || errText.includes('Could not find the table')) {
+    return new Error(
+      `Supabase table missing (${status}): Run supabase/schema.sql inside Supabase Dashboard -> SQL Editor first. Details: ${errText.slice(0, 180)}`
+    );
+  }
+  return new Error(`Database ${action} failed (${status}): ${errText.slice(0, 260)}`);
 }
 
 export async function insertOrderRow(row: Omit<StoredOrderRow, 'created_at' | 'updated_at'>): Promise<StoredOrderRow> {
@@ -87,7 +115,7 @@ export async function insertOrderRow(row: Omit<StoredOrderRow, 'created_at' | 'u
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Database insert failed (${res.status}): ${errText}`);
+    throw formatSupabaseError('insert', res.status, errText);
   }
 
   const data = (await res.json()) as StoredOrderRow[];
@@ -115,7 +143,7 @@ export async function updateOrderByNumber(
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Database update failed (${res.status}): ${errText}`);
+    throw formatSupabaseError('update', res.status, errText);
   }
 
   const data = (await res.json()) as StoredOrderRow[];
@@ -135,7 +163,7 @@ export async function listAllOrders(): Promise<StoredOrderRow[]> {
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Database query failed (${res.status}): ${errText}`);
+    throw formatSupabaseError('query', res.status, errText);
   }
 
   return (await res.json()) as StoredOrderRow[];
@@ -159,7 +187,7 @@ export async function findOrderByNumberAndPhone(
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Database query failed (${res.status}): ${errText}`);
+    throw formatSupabaseError('query', res.status, errText);
   }
 
   const rows = (await res.json()) as StoredOrderRow[];

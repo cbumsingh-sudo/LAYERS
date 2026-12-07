@@ -25,38 +25,39 @@ function timingSafePasswordMatch(input: string, configured: string): boolean {
 }
 
 export default async function handler(req: Request): Promise<Response> {
-  const dbReady = isDatabaseConfigured();
-  const envPassword = process.env.ADMIN_PASSWORD?.trim();
+  try {
+    const dbReady = isDatabaseConfigured();
+    const envPassword = process.env.ADMIN_PASSWORD?.trim().replace(/^['"]|['"]$/g, '');
 
-  if (req.method === 'GET') {
-    if (envPassword) {
-      return jsonResponse({ ok: true, mode: 'env', dbConfigured: dbReady });
+    if (req.method === 'GET') {
+      if (envPassword) {
+        return jsonResponse({ ok: true, mode: 'env', dbConfigured: dbReady });
+      }
+      if (!dbReady) {
+        return jsonResponse({ ok: true, mode: 'db_missing', dbConfigured: false });
+      }
+      const claimedHash = await getClaimedAdminHash();
+      return jsonResponse({
+        ok: true,
+        mode: claimedHash ? 'claimed' : 'setup_required',
+        dbConfigured: true,
+      });
     }
+
+    if (req.method !== 'POST') {
+      return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405);
+    }
+
     if (!dbReady) {
-      return jsonResponse({ ok: true, mode: 'db_missing', dbConfigured: false });
+      return jsonResponse(
+        {
+          ok: false,
+          error:
+            'Database credentials (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are not configured yet.',
+        },
+        503
+      );
     }
-    const claimedHash = await getClaimedAdminHash();
-    return jsonResponse({
-      ok: true,
-      mode: claimedHash ? 'claimed' : 'setup_required',
-      dbConfigured: true,
-    });
-  }
-
-  if (req.method !== 'POST') {
-    return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405);
-  }
-
-  if (!dbReady) {
-    return jsonResponse(
-      {
-        ok: false,
-        error:
-          'Database credentials (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) are not configured yet.',
-      },
-      503
-    );
-  }
 
   let body: { action?: string; password?: string };
   try {
@@ -122,4 +123,13 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   return jsonResponse({ ok: true, token: createAdminBearerToken() });
+  } catch (err) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Unexpected server error in admin-auth.',
+      },
+      500
+    );
+  }
 }

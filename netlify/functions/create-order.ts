@@ -222,6 +222,18 @@ export default async function handler(req: Request): Promise<Response> {
     );
   }
 
+  if (!keyId.startsWith('rzp_test_') && !keyId.startsWith('rzp_live_')) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: 'INVALID_RAZORPAY_KEY_ID',
+        error:
+          'RAZORPAY_KEY_ID must start with rzp_test_ or rzp_live_. Check Netlify Environment Variables (make sure Key ID and Key Secret are not swapped).',
+      },
+      503
+    );
+  }
+
   const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
 
   try {
@@ -248,13 +260,26 @@ export default async function handler(req: Request): Promise<Response> {
       id?: string;
       amount?: number;
       currency?: string;
-      error?: { description?: string };
+      error?: { description?: string; code?: string };
     };
 
     if (!rzpRes.ok || !rzpData.id) {
+      if (rzpRes.status === 401) {
+        return jsonResponse(
+          {
+            ok: false,
+            code: 'RAZORPAY_AUTH_FAILED',
+            error:
+              'Razorpay Authorization Failed (401): RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is wrong or Test/Live mode mismatched. Regenerate/copy matching pair in Razorpay Dashboard -> Netlify Env Vars and redeploy.',
+          },
+          502
+        );
+      }
+
       return jsonResponse(
         {
           ok: false,
+          code: rzpData.error?.code || 'RAZORPAY_ORDER_FAILED',
           error: rzpData.error?.description || 'Failed to initialize Razorpay order.',
         },
         502
