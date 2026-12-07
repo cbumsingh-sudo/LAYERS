@@ -50,14 +50,16 @@ export interface StoredOrderRow {
   updated_at: string;
 }
 
+function cleanEnv(name: string): string {
+  return (process.env[name] || '').trim().replace(/^['"]|['"]$/g, '');
+}
+
 export function isDatabaseConfigured(): boolean {
-  return Boolean(
-    process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
-  );
+  return Boolean(cleanEnv('SUPABASE_URL') && cleanEnv('SUPABASE_SERVICE_ROLE_KEY'));
 }
 
 function getSupabaseHeaders(): Record<string, string> {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
+  const serviceKey = cleanEnv('SUPABASE_SERVICE_ROLE_KEY');
   return {
     apikey: serviceKey,
     Authorization: `Bearer ${serviceKey}`,
@@ -66,7 +68,10 @@ function getSupabaseHeaders(): Record<string, string> {
 }
 
 function getSupabaseRestUrl(path: string): string {
-  const base = (process.env.SUPABASE_URL?.trim() || '').replace(/\/+$/, '');
+  let base = cleanEnv('SUPABASE_URL').replace(/\/+$/, '');
+  if (base && !/^https?:\/\//i.test(base)) {
+    base = `https://${base}`;
+  }
   return `${base}/rest/v1/${path}`;
 }
 

@@ -87,9 +87,10 @@ function generateOrderNumber(): string {
 }
 
 export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== 'POST') {
-    return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405);
-  }
+  try {
+    if (req.method !== 'POST') {
+      return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405);
+    }
 
   if (!isDatabaseConfigured()) {
     return jsonResponse(
@@ -206,8 +207,8 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   // Razorpay order creation
-  const keyId = process.env.RAZORPAY_KEY_ID?.trim();
-  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim().replace(/^['"]|['"]$/g, '');
+  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim().replace(/^['"]|['"]$/g, '');
 
   if (!keyId || !keySecret) {
     return jsonResponse(
@@ -299,6 +300,18 @@ export default async function handler(req: Request): Promise<Response> {
           err instanceof Error ? err.message : 'Unable to create Razorpay order right now.',
       },
       502
+    );
+  }
+  } catch (err) {
+    return jsonResponse(
+      {
+        ok: false,
+        error:
+          err instanceof Error
+            ? `Unexpected server error in create-order: ${err.message}`
+            : 'Unexpected server error in create-order.',
+      },
+      500
     );
   }
 }

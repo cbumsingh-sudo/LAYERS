@@ -27,6 +27,16 @@ declare global {
   interface Window {
     Razorpay?: new (options: RazorpayCheckoutOptions) => {
       open: () => void;
+      on?: (
+        event: 'payment.failed',
+        callback: (response: {
+          error?: {
+            code?: string;
+            description?: string;
+            reason?: string;
+          };
+        }) => void
+      ) => void;
     };
   }
 }

@@ -126,6 +126,47 @@ export function CheckoutForm({
     setPaymentError(null);
   };
 
+  const parseApiJsonResponse = async <T extends { ok?: boolean; error?: string; message?: string; code?: string }>(
+    res: Response,
+    endpoint: string
+  ): Promise<T> => {
+    const rawText = await res.text();
+    const contentType = res.headers.get('content-type') || 'unknown';
+
+    let parsed: T | null = null;
+    try {
+      parsed = JSON.parse(rawText) as T;
+    } catch {
+      parsed = null;
+    }
+
+    if (parsed && typeof parsed === 'object') {
+      if (!res.ok || parsed.ok === false) {
+        const msg = parsed.error || parsed.message || `Request failed at ${endpoint}`;
+        const codeTag = parsed.code ? ` [${parsed.code}]` : '';
+        throw new Error(`${msg} (HTTP ${res.status}${codeTag})`);
+      }
+      return parsed;
+    }
+
+    const trimmed = rawText.trim();
+    const looksLikeHtml =
+      contentType.includes('text/html') ||
+      /^<!doctype\s+html/i.test(trimmed) ||
+      /^<html/i.test(trimmed);
+
+    if (looksLikeHtml) {
+      throw new Error(
+        `${endpoint} returned HTML instead of JSON (HTTP ${res.status}, ${contentType}). Ensure Netlify Functions are deployed and /api/* routes before SPA fallback.`
+      );
+    }
+
+    const snippet = trimmed.replace(/\s+/g, ' ').slice(0, 220);
+    throw new Error(
+      `${endpoint} failed (HTTP ${res.status}, ${contentType}): ${snippet || 'Empty response'}`
+    );
+  };
+
   const handlePlaceOrder = async () => {
     if (!verifiedAddress || processing) return;
     setProcessing(true);
@@ -172,16 +213,11 @@ export function CheckoutForm({
         }),
       });
 
-      const contentType = createRes.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        throw new Error(
-          'Payment endpoint (/api/create-order) is active once deployed on Netlify Functions. You can use WhatsApp Checkout below in preview.'
-        );
-      }
-
-      const createData = (await createRes.json()) as {
+      const createData = await parseApiJsonResponse<{
         ok?: boolean;
         error?: string;
+        message?: string;
+        code?: string;
         orderNumber?: string;
         status?: string;
         subtotalInr?: number;
@@ -192,10 +228,10 @@ export function CheckoutForm({
         currency?: string;
         keyId?: string;
         createdAt?: string;
-      };
+      }>(createRes, '/api/create-order');
 
-      if (!createRes.ok || !createData.ok || !createData.orderNumber) {
-        throw new Error(createData.error || 'Could not initialize order.');
+      if (!createData.orderNumber) {
+        throw new Error('Server did not return an orderNumber from /api/create-order.');
       }
 
       // Cash on Delivery flow
@@ -217,7 +253,11 @@ export function CheckoutForm({
       // Razorpay UPI / Card flow
       const loaded = await loadRazorpayCheckoutScript();
       if (!loaded || !window.Razorpay || !createData.keyId || !createData.razorpayOrderId) {
-        throw new Error('Could not load Razorpay checkout. Please check your connection.');
+        throw new Error(
+          !loaded || !window.Razorpay
+            ? 'Could not load Razorpay checkout script. Check internet/CSP.'
+            : 'Server response missing Razorpay keyId or razorpayOrderId.'
+        );
       }
 
       const rzp = new window.Razorpay({
@@ -256,15 +296,17 @@ export function CheckoutForm({
               }),
             });
 
-            const verifyData = (await verifyRes.json()) as {
+            const verifyData = await parseApiJsonResponse<{
               ok?: boolean;
               verified?: boolean;
               error?: string;
+              message?: string;
+              code?: string;
               razorpayPaymentId?: string;
               verifiedAt?: string;
-            };
+            }>(verifyRes, '/api/verify-payment');
 
-            if (!verifyRes.ok || !verifyData.verified) {
+            if (!verifyData.verified) {
               throw new Error(
                 verifyData.error || 'Payment verification failed. Contact support if debited.'
               );
@@ -289,6 +331,13 @@ export function CheckoutForm({
             setProcessing(false);
           }
         },
+      });
+
+      rzp.on?.('payment.failed', (failureResp) => {
+        const desc = failureResp?.error?.description || 'Razorpay payment failed.';
+        const reason = failureResp?.error?.reason ? ` (${failureResp.error.reason})` : '';
+        setPaymentError(`${desc}${reason}`);
+        setProcessing(false);
       });
 
       rzp.open();
