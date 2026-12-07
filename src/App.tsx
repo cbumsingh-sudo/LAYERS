@@ -4,6 +4,11 @@ import { CartDrawer } from './components/CartDrawer';
 import { CatalogSection } from './components/CatalogSection';
 import { CategoriesSection } from './components/CategoriesSection';
 import { CustomCoverPayload, CustomCoverSection } from './components/CustomCoverSection';
+import {
+  CustomerAuthModal,
+  CustomerOrderSummary,
+  CustomerProfile,
+} from './components/CustomerAuthModal';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { InstagramFeedSection } from './components/InstagramFeedSection';
@@ -26,8 +31,18 @@ import {
   clearAllOriginalCoverAssets,
   deleteOriginalCoverAsset,
 } from './utils/customCoverStorage';
+import { CustomerShippingDetails } from './utils/checkoutValidation';
 
 const CART_STORAGE_KEY = 'layerscart_cart_v1';
+const CUSTOMER_TOKEN_STORAGE_KEY = 'layerscart_customer_token_v1';
+
+function loadStoredCustomerToken(): string | null {
+  try {
+    return localStorage.getItem(CUSTOMER_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 function parsePolicyHash(hash: string): PolicyPageSlug | null {
   const clean = hash.replace(/^#/, '');
@@ -51,6 +66,11 @@ export default function App() {
   const [customCoverPrice, setCustomCoverPrice] = useState<number>(DEFAULT_CUSTOM_COVER_PRICE);
   const [cart, setCart] = useState<CartItem[]>(loadCartFromStorage);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [customerToken, setCustomerToken] = useState<string | null>(loadStoredCustomerToken);
+  const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(null);
+  const [customerOrders, setCustomerOrders] = useState<CustomerOrderSummary[]>([]);
+  const [customerOrdersLoading, setCustomerOrdersLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState<'all' | ProductCategory>('all');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [searchQuery, setSearchQuery] = useState('');
@@ -100,6 +120,96 @@ export default function App() {
   useEffect(() => {
     void refreshCatalog();
   }, [refreshCatalog]);
+
+  const fetchCustomerAccount = useCallback(async (token: string) => {
+    setCustomerOrdersLoading(true);
+    try {
+      const res = await fetch('/api/customer-auth', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.status === 401) {
+        setCustomerToken(null);
+        setCustomerProfile(null);
+        setCustomerOrders([]);
+        try {
+          localStorage.removeItem(CUSTOMER_TOKEN_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) return;
+      const data = (await res.json()) as {
+        ok?: boolean;
+        customer?: CustomerProfile;
+        orders?: CustomerOrderSummary[];
+      };
+      if (data.ok && data.customer) {
+        setCustomerProfile(data.customer);
+        setCustomerOrders(Array.isArray(data.orders) ? data.orders : []);
+      }
+    } catch {
+      // Ignore network errors
+    } finally {
+      setCustomerOrdersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (customerToken) {
+      void fetchCustomerAccount(customerToken);
+    }
+  }, [customerToken, fetchCustomerAccount]);
+
+  const handleCustomerAuthenticated = (
+    token: string,
+    profile: CustomerProfile,
+    orders: CustomerOrderSummary[]
+  ) => {
+    setCustomerToken(token);
+    setCustomerProfile(profile);
+    setCustomerOrders(orders);
+    try {
+      localStorage.setItem(CUSTOMER_TOKEN_STORAGE_KEY, token);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCustomerLogout = () => {
+    setCustomerToken(null);
+    setCustomerProfile(null);
+    setCustomerOrders([]);
+    try {
+      localStorage.removeItem(CUSTOMER_TOKEN_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSaveCustomerAddress = async (addr: CustomerShippingDetails) => {
+    if (!customerToken) return;
+    try {
+      const res = await fetch('/api/customer-auth', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${customerToken}`,
+        },
+        body: JSON.stringify({ savedAddress: addr }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { ok?: boolean; customer?: CustomerProfile };
+        if (data.ok && data.customer) {
+          setCustomerProfile(data.customer);
+        }
+        void fetchCustomerAccount(customerToken);
+      }
+    } catch {
+      // Ignore background address sync failure
+    }
+  };
 
   // Sync browser back/forward navigation for product, policy & admin pages
   useEffect(() => {
@@ -271,9 +381,11 @@ export default function App() {
       <Navbar
         cartCount={totalCartCount}
         searchQuery={searchQuery}
+        customerName={customerProfile?.fullName ?? null}
         onSearchChange={setSearchQuery}
         onSelectCategory={setActiveCategory}
         onOpenCart={() => setIsCartOpen(true)}
+        onOpenAccount={() => setIsAccountOpen(true)}
         onNavigateHome={navigateHome}
       />
 
@@ -347,10 +459,25 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         items={cart}
+        customerProfile={customerProfile}
         onClose={() => setIsCartOpen(false)}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
+        onSaveCustomerAddress={(addr) => void handleSaveCustomerAddress(addr)}
+      />
+
+      <CustomerAuthModal
+        isOpen={isAccountOpen}
+        customer={customerProfile}
+        orders={customerOrders}
+        ordersLoading={customerOrdersLoading}
+        onClose={() => setIsAccountOpen(false)}
+        onAuthenticated={handleCustomerAuthenticated}
+        onRefreshAccount={() => {
+          if (customerToken) void fetchCustomerAccount(customerToken);
+        }}
+        onLogout={handleCustomerLogout}
       />
     </div>
   );

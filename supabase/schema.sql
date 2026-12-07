@@ -62,3 +62,18 @@ create table if not exists public.products (
 
 create index if not exists idx_products_release_order on public.products (release_order desc);
 alter table public.products enable row level security;
+
+-- Stores registered customer accounts (signup/login + saved shipping address)
+create table if not exists public.customers (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null,
+  phone text not null unique,
+  email text default '',
+  password_hash text not null,
+  saved_address jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_customers_phone on public.customers (phone);
+alter table public.customers enable row level security;

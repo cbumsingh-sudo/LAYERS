@@ -387,3 +387,193 @@ export async function deleteStoredProduct(id: string): Promise<boolean> {
 
   return true;
 }
+
+export interface StoredCustomerAddress {
+  fullName?: string;
+  phone?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}
+
+export interface StoredCustomerRow {
+  id: string;
+  full_name: string;
+  phone: string;
+  email: string;
+  password_hash: string;
+  saved_address: StoredCustomerAddress;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function findCustomerByPhone(phone: string): Promise<StoredCustomerRow | null> {
+  const params = new URLSearchParams({
+    select: '*',
+    phone: `eq.${phone}`,
+    limit: '1',
+  });
+  const res = await fetch(getSupabaseRestUrl(`customers?${params.toString()}`), {
+    method: 'GET',
+    headers: getSupabaseHeaders(),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw formatSupabaseError('query customer', res.status, errText);
+  }
+
+  const rows = (await res.json()) as StoredCustomerRow[];
+  return rows[0] ?? null;
+}
+
+export async function findCustomerById(id: string): Promise<StoredCustomerRow | null> {
+  const params = new URLSearchParams({
+    select: '*',
+    id: `eq.${id}`,
+    limit: '1',
+  });
+  const res = await fetch(getSupabaseRestUrl(`customers?${params.toString()}`), {
+    method: 'GET',
+    headers: getSupabaseHeaders(),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw formatSupabaseError('query customer', res.status, errText);
+  }
+
+  const rows = (await res.json()) as StoredCustomerRow[];
+  return rows[0] ?? null;
+}
+
+export async function insertCustomerRow(input: {
+  full_name: string;
+  phone: string;
+  email: string;
+  password_hash: string;
+}): Promise<StoredCustomerRow> {
+  const res = await fetch(getSupabaseRestUrl('customers'), {
+    method: 'POST',
+    headers: {
+      ...getSupabaseHeaders(),
+      Prefer: 'return=representation',
+    },
+    body: JSON.stringify({
+      ...input,
+      saved_address: {},
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw formatSupabaseError('create account', res.status, errText);
+  }
+
+  const rows = (await res.json()) as StoredCustomerRow[];
+  return rows[0];
+}
+
+export async function updateCustomerById(
+  id: string,
+  patch: Partial<Pick<StoredCustomerRow, 'full_name' | 'email' | 'saved_address'>>
+): Promise<StoredCustomerRow | null> {
+  const params = new URLSearchParams({ id: `eq.${id}` });
+  const res = await fetch(getSupabaseRestUrl(`customers?${params.toString()}`), {
+    method: 'PATCH',
+    headers: {
+      ...getSupabaseHeaders(),
+      Prefer: 'return=representation',
+    },
+    body: JSON.stringify({
+      ...patch,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw formatSupabaseError('update account', res.status, errText);
+  }
+
+  const rows = (await res.json()) as StoredCustomerRow[];
+  return rows[0] ?? null;
+}
+
+export async function listOrdersByPhone(phone: string): Promise<StoredOrderRow[]> {
+  const params = new URLSearchParams({
+    select:
+      'order_number,customer_name,customer_phone,address_line1,address_line2,city,state,pincode,payment_method,status,subtotal_inr,shipping_fee_inr,discount_inr,total_inr,tracking_note,items,created_at,updated_at',
+    customer_phone: `eq.${phone}`,
+    order: 'created_at.desc',
+    limit: '50',
+  });
+  const res = await fetch(getSupabaseRestUrl(`orders?${params.toString()}`), {
+    method: 'GET',
+    headers: getSupabaseHeaders(),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw formatSupabaseError('query customer orders', res.status, errText);
+  }
+
+  return (await res.json()) as StoredOrderRow[];
+}
+
+export function createCustomerBearerToken(customerId: string, phone: string): string {
+  const exp = Date.now() + 7 * 24 * 60 * 60 * 1000; // 7 days session
+  const payload = Buffer.from(
+    JSON.stringify({ role: 'customer', sub: customerId, phone, exp }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getTokenSigningKey())
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifyCustomerBearerToken(
+  req: Request
+): { customerId: string; phone: string } | null {
+  const auth = req.headers.get('authorization') || '';
+  if (!auth.startsWith('Bearer ')) return null;
+  const token = auth.slice(7).trim();
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getTokenSigningKey())
+    .update(payload)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      role?: string;
+      sub?: string;
+      phone?: string;
+      exp?: number;
+    };
+    if (
+      decoded.role === 'customer' &&
+      typeof decoded.sub === 'string' &&
+      typeof decoded.phone === 'string' &&
+      typeof decoded.exp === 'number' &&
+      decoded.exp > Date.now()
+    ) {
+      return { customerId: decoded.sub, phone: decoded.phone };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

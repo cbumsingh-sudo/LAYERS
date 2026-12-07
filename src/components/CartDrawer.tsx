@@ -13,15 +13,18 @@ import { CartItem } from '../types';
 import { CustomerShippingDetails } from '../utils/checkoutValidation';
 import { getOriginalCoverAsset, OriginalCoverAssetRecord } from '../utils/customCoverStorage';
 import { CheckoutForm, ConfirmedOrderReceipt } from './CheckoutForm';
+import { CustomerProfile } from './CustomerAuthModal';
 import { ProductArtwork } from './ProductArtwork';
 
 interface CartDrawerProps {
   isOpen: boolean;
   items: CartItem[];
+  customerProfile?: CustomerProfile | null;
   onClose: () => void;
   onUpdateQty: (cartItemId: string, delta: number) => void;
   onRemoveItem: (cartItemId: string) => void;
   onClearCart: () => void;
+  onSaveCustomerAddress?: (addr: CustomerShippingDetails) => void;
 }
 
 const SHIPPING_STORAGE_KEY = 'layerscart_shipping_v1';
@@ -49,15 +52,30 @@ function loadShippingFromStorage(): CustomerShippingDetails {
 export function CartDrawer({
   isOpen,
   items,
+  customerProfile,
   onClose,
   onUpdateQty,
   onRemoveItem,
   onClearCart,
+  onSaveCustomerAddress,
 }: CartDrawerProps) {
   const [inspectAsset, setInspectAsset] = useState<OriginalCoverAssetRecord | null>(null);
   const [drawerStep, setDrawerStep] = useState<'bag' | 'checkout' | 'confirmed'>('bag');
   const [shipping, setShipping] = useState<CustomerShippingDetails>(loadShippingFromStorage);
   const [confirmedReceipt, setConfirmedReceipt] = useState<ConfirmedOrderReceipt | null>(null);
+
+  useEffect(() => {
+    if (!customerProfile) return;
+    setShipping((prev) => ({
+      fullName: prev.fullName || customerProfile.savedAddress?.fullName || customerProfile.fullName || '',
+      phone: prev.phone || customerProfile.savedAddress?.phone || customerProfile.phone || '',
+      addressLine1: prev.addressLine1 || customerProfile.savedAddress?.addressLine1 || '',
+      addressLine2: prev.addressLine2 || customerProfile.savedAddress?.addressLine2 || '',
+      city: prev.city || customerProfile.savedAddress?.city || '',
+      state: prev.state || customerProfile.savedAddress?.state || '',
+      pincode: prev.pincode || customerProfile.savedAddress?.pincode || '',
+    }));
+  }, [customerProfile]);
 
   useEffect(() => {
     try {
@@ -108,6 +126,7 @@ export function CartDrawer({
   const handleOrderConfirmed = (receipt: ConfirmedOrderReceipt) => {
     setConfirmedReceipt(receipt);
     setDrawerStep('confirmed');
+    onSaveCustomerAddress?.(receipt.customer);
     onClearCart();
   };
 

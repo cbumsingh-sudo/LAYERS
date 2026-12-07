@@ -1,23 +1,27 @@
 import { useEffect, useState } from 'react';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { ProductCategory } from '../types';
 
 interface NavbarProps {
   cartCount: number;
   searchQuery: string;
+  customerName?: string | null;
   onSearchChange: (q: string) => void;
   onSelectCategory: (cat: 'all' | ProductCategory) => void;
   onOpenCart: () => void;
+  onOpenAccount: () => void;
   onNavigateHome: () => void;
 }
 
 export function Navbar({
   cartCount,
   searchQuery,
+  customerName,
   onSearchChange,
   onSelectCategory,
   onOpenCart,
+  onOpenAccount,
   onNavigateHome,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
@@ -144,7 +148,7 @@ export function Navbar({
           </a>
         </nav>
 
-        {/* Zone 3: Search & Cart Actions */}
+        {/* Zone 3: Search, Account & Cart Actions */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
@@ -154,6 +158,18 @@ export function Navbar({
             aria-expanded={searchOpen}
           >
             {searchOpen ? <X className="h-4.5 w-4.5" /> : <Search className="h-4.5 w-4.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenAccount}
+            className="inline-flex h-10 items-center gap-1.5 border border-[var(--color-border)] bg-[#111111]/70 px-3 text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-cream)] hover:border-[var(--color-accent-bright)] transition-colors whitespace-nowrap shrink-0"
+            aria-label={customerName ? `Account: ${customerName}` : 'Sign In or Create Account'}
+          >
+            <User className="h-4 w-4 text-[var(--color-accent-bright)]" />
+            <span className="hidden sm:inline">
+              {customerName ? customerName.split(' ')[0] : 'Login'}
+            </span>
           </button>
 
           <button
@@ -273,6 +289,16 @@ export function Navbar({
             >
               Contact
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAccount();
+              }}
+              className="border-t border-[var(--color-border)] pt-3 text-left text-[var(--color-accent-bright)]"
+            >
+              {customerName ? `My Account (${customerName.split(' ')[0]})` : 'Sign In / Sign Up'}
+            </button>
           </div>
         </nav>
       )}
