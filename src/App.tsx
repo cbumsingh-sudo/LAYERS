@@ -11,6 +11,7 @@ import { MarqueeStrip } from './components/MarqueeStrip';
 import { Navbar } from './components/Navbar';
 import { NewsletterSection } from './components/NewsletterSection';
 import { OurStorySection } from './components/OurStorySection';
+import { POLICY_PAGE_TABS, PolicyPages, PolicyPageSlug } from './components/PolicyPages';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { QuickViewModal } from './components/QuickViewModal';
 import { WhyLayerscartSection } from './components/WhyLayerscartSection';
@@ -22,6 +23,12 @@ import {
 } from './utils/customCoverStorage';
 
 const CART_STORAGE_KEY = 'layerscart_cart_v1';
+
+function parsePolicyHash(hash: string): PolicyPageSlug | null {
+  const clean = hash.replace(/^#/, '');
+  const found = POLICY_PAGE_TABS.find((t) => t.slug === clean);
+  return found ? found.slug : null;
+}
 
 function loadCartFromStorage(): CartItem[] {
   try {
@@ -44,6 +51,9 @@ export default function App() {
   const [isAdminView, setIsAdminView] = useState<boolean>(
     () => window.location.hash === '#admin'
   );
+  const [activePolicyPage, setActivePolicyPage] = useState<PolicyPageSlug | null>(() =>
+    parsePolicyHash(window.location.hash)
+  );
   const [activeProductSlug, setActiveProductSlug] = useState<string | null>(() => {
     const hash = window.location.hash;
     if (hash.startsWith('#product/')) {
@@ -61,11 +71,12 @@ export default function App() {
     }
   }, [cart]);
 
-  // Sync browser back/forward navigation for product & admin pages
+  // Sync browser back/forward navigation for product, policy & admin pages
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash;
       setIsAdminView(hash === '#admin');
+      setActivePolicyPage(parsePolicyHash(hash));
       if (hash.startsWith('#product/')) {
         setActiveProductSlug(hash.replace('#product/', ''));
       } else {
@@ -78,21 +89,32 @@ export default function App() {
 
   const openProductPage = (product: Product) => {
     setIsAdminView(false);
+    setActivePolicyPage(null);
     setActiveProductSlug(product.slug);
     window.history.pushState(null, '', `#product/${product.slug}`);
   };
 
   const openAdminPage = () => {
     setActiveProductSlug(null);
+    setActivePolicyPage(null);
     setIsAdminView(true);
     window.history.pushState(null, '', '#admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openPolicyPage = (page: PolicyPageSlug) => {
+    setActiveProductSlug(null);
+    setIsAdminView(false);
+    setActivePolicyPage(page);
+    window.history.pushState(null, '', `#${page}`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const navigateHome = () => {
-    if (activeProductSlug || isAdminView) {
+    if (activeProductSlug || isAdminView || activePolicyPage) {
       setActiveProductSlug(null);
       setIsAdminView(false);
+      setActivePolicyPage(null);
       window.history.pushState(null, '', '#top');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -224,6 +246,12 @@ export default function App() {
 
       {isAdminView ? (
         <AdminPage onBackToStore={navigateHome} />
+      ) : activePolicyPage ? (
+        <PolicyPages
+          activePage={activePolicyPage}
+          onSelectPage={openPolicyPage}
+          onBackToStore={navigateHome}
+        />
       ) : activeProduct ? (
         <ProductDetailPage
           product={activeProduct}
@@ -267,6 +295,7 @@ export default function App() {
         onSelectCategory={setActiveCategory}
         onNavigateHome={navigateHome}
         onOpenAdmin={openAdminPage}
+        onOpenPolicyPage={openPolicyPage}
       />
 
       <QuickViewModal

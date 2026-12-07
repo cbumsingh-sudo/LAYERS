@@ -3,14 +3,21 @@ import { Check, Instagram, Mail, MessageCircle, Send } from 'lucide-react';
 import { BRAND_CONFIG, TAGLINES } from '../config/brand';
 import { ProductCategory } from '../types';
 import { BrandLogo } from './BrandLogo';
+import { POLICY_PAGE_TABS, PolicyPageSlug } from './PolicyPages';
 
 interface FooterProps {
   onSelectCategory: (cat: 'all' | ProductCategory) => void;
   onNavigateHome: () => void;
   onOpenAdmin: () => void;
+  onOpenPolicyPage: (page: PolicyPageSlug) => void;
 }
 
-export function Footer({ onSelectCategory, onNavigateHome, onOpenAdmin }: FooterProps) {
+export function Footer({
+  onSelectCategory,
+  onNavigateHome,
+  onOpenAdmin,
+  onOpenPolicyPage,
+}: FooterProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
@@ -63,7 +70,7 @@ export function Footer({ onSelectCategory, onNavigateHome, onOpenAdmin }: Footer
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <BrandLogo />
             <p className="font-serif-editorial mt-5 max-w-xs text-sm italic leading-relaxed text-[var(--color-cream-muted)]">
               {TAGLINES.hero} Printed mobile covers &amp; heavyweight oversized graphic tees
@@ -99,8 +106,8 @@ export function Footer({ onSelectCategory, onNavigateHome, onOpenAdmin }: Footer
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="grid grid-cols-2 gap-8 lg:col-span-3">
+          {/* Quick Links + Policies */}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-5">
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-cream)]">
                 Shop
@@ -199,10 +206,29 @@ export function Footer({ onSelectCategory, onNavigateHome, onOpenAdmin }: Footer
                 </li>
               </ul>
             </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-cream)]">
+                Policies
+              </h3>
+              <ul className="mt-4 space-y-3 text-sm text-[var(--color-cream-muted)]">
+                {POLICY_PAGE_TABS.map((item) => (
+                  <li key={item.slug}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenPolicyPage(item.slug)}
+                      className="text-left transition-colors hover:text-[var(--color-accent-bright)]"
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-cream)]">
               Reach Out / Custom Bulk Orders
             </h3>

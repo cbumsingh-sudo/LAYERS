@@ -12,10 +12,28 @@ export const BRAND_CONFIG = {
   email: 'layerscart@gmail.com',
   city: 'Bengaluru · Dhanbad, India',
   offices: [
-    'Hoskote, Bengaluru 562114',
-    'Dhanbad, Jharkhand',
+    'Hosakote, Bengaluru, Karnataka 562114',
+    'Dhanbad, Jharkhand 828203',
   ],
   freeShippingThreshold: 1499,
+} as const;
+
+/**
+ * BUSINESS & LEGAL DETAILS (Used on Contact Us, Privacy Policy, Terms, Refund & Shipping pages)
+ */
+export const BUSINESS_LEGAL_PLACEHOLDERS = {
+  legalEntityName: 'LAYERCART PVT. LTD',
+  brandDisplayName: 'LAYERSCART',
+  ownerOrGrievanceOfficer: 'Shivam Kumar (Founder)',
+  registeredAddress: 'Hosakote, Bengaluru, Karnataka - 562114, India',
+  secondOfficeAddress: 'Dhanbad, Jharkhand - 828203, India',
+  dispatchAddress: 'Hosakote, Bengaluru (562114) & Dhanbad, Jharkhand (828203)',
+  supportEmail: 'layerscart@gmail.com',
+  supportPhone: '+91 62091 92780',
+  supportHours: 'Mon–Sat, 10:00 AM – 6:00 PM IST',
+  websiteUrl: 'https://www.layerscart.in',
+  jurisdictionCity: 'Bengaluru, Karnataka',
+  lastUpdated: 'April 2026',
 } as const;
 
 export const TAGLINES = {
