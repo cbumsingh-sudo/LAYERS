@@ -1,11 +1,15 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { TAGLINES } from '../config/brand';
 
 export function OurStorySection() {
+  const [expandedMobile, setExpandedMobile] = useState(false);
+
   return (
     <section
       id="our-story"
-      className="relative overflow-hidden border-y border-[var(--color-border)] bg-[var(--color-surface)] py-20 sm:py-28"
+      className="relative overflow-hidden border-y border-[var(--color-border)] bg-[var(--color-surface)] py-10 sm:py-28"
     >
       {/* Subtle radial crimson warmth */}
       <div
@@ -21,26 +25,26 @@ export function OurStorySection() {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8"
       >
-        <p className="text-xs uppercase tracking-[0.32em] text-[var(--color-cream-muted)]">
+        <p className="text-[10px] uppercase tracking-[0.28em] text-[var(--color-cream-muted)] sm:text-xs sm:tracking-[0.32em]">
           Our Story · Est. 2026
         </p>
 
         {/* Horizontal Crimson Accent Rule */}
-        <div className="mx-auto my-6 h-[2px] w-20 bg-[var(--color-accent-bright)]" />
+        <div className="mx-auto my-3.5 h-[2px] w-16 bg-[var(--color-accent-bright)] sm:my-6 sm:w-20" />
 
         <blockquote
-          className="font-serif-editorial text-2xl italic leading-relaxed text-[var(--color-cream)] sm:text-4xl"
+          className="font-serif-editorial text-xl italic leading-relaxed text-[var(--color-cream)] sm:text-4xl"
           style={{ textWrap: 'balance' }}
         >
           “{TAGLINES.poem}”
         </blockquote>
 
-        <div className="font-serif-editorial mx-auto mt-8 max-w-2xl space-y-5 text-base leading-relaxed text-[var(--color-cream-muted)] sm:text-lg sm:leading-loose">
+        <div className="font-serif-editorial mx-auto mt-5 max-w-2xl space-y-3.5 text-sm leading-relaxed text-[var(--color-cream-muted)] sm:mt-8 sm:space-y-5 sm:text-lg sm:leading-loose">
           <p>
             I’m Shivam Kumar, and when I started Layerscart in 2026, I didn’t have a fashion degree
             in my pocket—just a relentless eye for craft, and a refusal to settle for ordinary.
           </p>
-          <p>
+          <p className={expandedMobile ? 'block' : 'hidden sm:block'}>
             Coming from an industrial background, two things always bothered me deeply: t-shirts
             that fade and lose their soul after just a few washes, and mobile covers whose prints
             peel away or whose grip gives up too soon. When I decided Layerscart would bring
@@ -48,19 +52,32 @@ export function OurStorySection() {
             mobile covers, vendor after vendor walked away—because holding both worlds to the
             highest standard meant double the time, double the patience, and twice the effort.
           </p>
-          <p>
+          <p className={expandedMobile ? 'block' : 'hidden sm:block'}>
             Through closed doors, rejections, and boxes of failed samples, I refused to cut a
             single corner. After months of testing, tearing down, and refining every detail,
             Layerscart was born—built for people who care deeply about originality and lasting
             quality in everything they carry, from the shirt on their back to the phone in their
             hand.
           </p>
-          <p className="pt-2 text-base italic text-[var(--color-cream)] sm:text-lg">
+          <p className="pt-1 text-sm italic text-[var(--color-cream)] sm:pt-2 sm:text-lg">
             — Shivam Kumar, Founder, Layerscart
           </p>
         </div>
 
-        <p className="mt-8 text-xs uppercase tracking-[0.3em] text-[var(--color-accent-bright)]">
+        <button
+          type="button"
+          onClick={() => setExpandedMobile((prev) => !prev)}
+          className="mt-4 inline-flex items-center gap-1.5 border border-[var(--color-border-strong)] px-4 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] hover:text-[var(--color-accent-bright)] sm:hidden"
+        >
+          <span>{expandedMobile ? 'Show Less' : 'Read Full Story'}</span>
+          {expandedMobile ? (
+            <ChevronUp className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" />
+          )}
+        </button>
+
+        <p className="mt-5 text-[10px] uppercase tracking-[0.24em] text-[var(--color-accent-bright)] sm:mt-8 sm:text-xs sm:tracking-[0.3em]">
           {TAGLINES.hero} <span aria-hidden="true">·</span> {TAGLINES.carry}
         </p>
       </motion.div>

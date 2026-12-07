@@ -30,22 +30,22 @@ const FEATURES = [
 
 export function WhyLayerscartSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="mb-12 flex flex-col justify-between gap-4 border-b border-[var(--color-border)] pb-6 sm:flex-row sm:items-end">
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-24 lg:px-8">
+      <div className="mb-5 flex flex-col justify-between gap-2 border-b border-[var(--color-border)] pb-4 sm:mb-12 sm:flex-row sm:items-end sm:gap-4 sm:pb-6">
         <div>
-          <p className="text-xs uppercase tracking-[0.28em] text-[var(--color-accent-bright)]">
+          <p className="text-[10px] uppercase tracking-[0.24em] text-[var(--color-accent-bright)] sm:text-xs sm:tracking-[0.28em]">
             The Standard
           </p>
-          <h2 className="font-display mt-1 text-4xl text-[var(--color-cream)] sm:text-5xl">
+          <h2 className="font-display mt-0.5 text-3xl text-[var(--color-cream)] sm:mt-1 sm:text-5xl">
             WHY LAYERSCART
           </h2>
         </div>
-        <p className="text-xs uppercase tracking-[0.22em] text-[var(--color-cream-muted)]">
+        <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--color-cream-muted)] sm:text-xs sm:tracking-[0.22em]">
           Built to outlast seasons
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
         {FEATURES.map((feat, idx) => {
           const Icon = feat.icon;
           return (
@@ -55,15 +55,15 @@ export function WhyLayerscartSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-7"
+              className="border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-7"
             >
-              <div className="inline-flex h-11 w-11 items-center justify-center border border-[var(--color-border-accent)] bg-[var(--color-accent)]/15 text-[var(--color-accent-bright)]">
-                <Icon className="h-5 w-5" strokeWidth={1.6} />
+              <div className="inline-flex h-9 w-9 items-center justify-center border border-[var(--color-border-accent)] bg-[var(--color-accent)]/15 text-[var(--color-accent-bright)] sm:h-11 sm:w-11">
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.6} />
               </div>
-              <h3 className="font-display mt-5 text-2xl tracking-wider text-[var(--color-cream)]">
+              <h3 className="font-display mt-3 text-xl tracking-wider text-[var(--color-cream)] sm:mt-5 sm:text-2xl">
                 {feat.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--color-cream-muted)]">
+              <p className="mt-1.5 text-xs leading-snug text-[var(--color-cream-muted)] sm:mt-2.5 sm:text-sm sm:leading-relaxed">
                 {feat.description}
               </p>
             </motion.div>

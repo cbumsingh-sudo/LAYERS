@@ -65,24 +65,24 @@ export function Footer({
   return (
     <footer
       id="contact"
-      className="border-t border-[var(--color-border)] bg-[#070707] pt-16 pb-10 text-[var(--color-cream)]"
+      className="border-t border-[var(--color-border)] bg-[#070707] pt-10 pb-8 text-[var(--color-cream)] sm:pt-16 sm:pb-10"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 sm:gap-12 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-3">
             <BrandLogo />
-            <p className="font-serif-editorial mt-5 max-w-xs text-sm italic leading-relaxed text-[var(--color-cream-muted)]">
+            <p className="font-serif-editorial mt-3 max-w-xs text-xs italic leading-relaxed text-[var(--color-cream-muted)] sm:mt-5 sm:text-sm">
               {TAGLINES.hero} Printed mobile covers &amp; heavyweight oversized graphic tees
               crafted in India.
             </p>
 
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-4 flex items-center gap-3 sm:mt-6">
               <a
                 href={BRAND_CONFIG.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center border border-[var(--color-border-strong)] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] hover:bg-[var(--color-accent-bright)]"
+                className="inline-flex h-9 w-9 items-center justify-center border border-[var(--color-border-strong)] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] hover:bg-[var(--color-accent-bright)] sm:h-10 sm:w-10"
                 aria-label="LAYERSCART on Instagram"
               >
                 <Instagram className="h-4 w-4" />
@@ -91,14 +91,14 @@ export function Footer({
                 href={`https://wa.me/${BRAND_CONFIG.whatsappPhone}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 w-10 items-center justify-center border border-[var(--color-border-strong)] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] hover:bg-[var(--color-accent-bright)]"
+                className="inline-flex h-9 w-9 items-center justify-center border border-[var(--color-border-strong)] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] hover:bg-[var(--color-accent-bright)] sm:h-10 sm:w-10"
                 aria-label="Chat on WhatsApp"
               >
                 <MessageCircle className="h-4 w-4" />
               </a>
               <a
                 href={`mailto:${BRAND_CONFIG.email}`}
-                className="inline-flex h-10 w-10 items-center justify-center border border-[var(--color-border-strong)] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] hover:bg-[var(--color-accent-bright)]"
+                className="inline-flex h-9 w-9 items-center justify-center border border-[var(--color-border-strong)] text-[var(--color-cream)] transition-colors hover:border-[var(--color-accent-bright)] hover:bg-[var(--color-accent-bright)] sm:h-10 sm:w-10"
                 aria-label="Email LAYERSCART"
               >
                 <Mail className="h-4 w-4" />
@@ -107,12 +107,12 @@ export function Footer({
           </div>
 
           {/* Quick Links + Policies */}
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-5">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-8 lg:col-span-5">
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-cream)]">
                 Shop
               </h3>
-              <ul className="mt-4 space-y-3 text-sm text-[var(--color-cream-muted)]">
+              <ul className="mt-2.5 space-y-2 text-xs text-[var(--color-cream-muted)] sm:mt-4 sm:space-y-3 sm:text-sm">
                 <li>
                   <button
                     type="button"
@@ -156,7 +156,7 @@ export function Footer({
               <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-cream)]">
                 Brand
               </h3>
-              <ul className="mt-4 space-y-3 text-sm text-[var(--color-cream-muted)]">
+              <ul className="mt-2.5 space-y-2 text-xs text-[var(--color-cream-muted)] sm:mt-4 sm:space-y-3 sm:text-sm">
                 <li>
                   <button
                     type="button"
@@ -179,7 +179,7 @@ export function Footer({
                 <li>
                   <a
                     href={`mailto:${BRAND_CONFIG.email}`}
-                    className="hover:text-[var(--color-accent-bright)] transition-colors"
+                    className="hover:text-[var(--color-accent-bright)] transition-colors break-all"
                   >
                     {BRAND_CONFIG.email}
                   </a>
@@ -194,7 +194,7 @@ export function Footer({
                     {BRAND_CONFIG.whatsappDisplay}
                   </a>
                 </li>
-                <li className="pt-1 text-xs leading-relaxed text-[var(--color-cream-muted)]/80">
+                <li className="pt-0.5 text-[11px] leading-relaxed text-[var(--color-cream-muted)]/80 sm:pt-1 sm:text-xs">
                   <span className="block uppercase tracking-[0.16em] text-[var(--color-cream)]/75">
                     Offices
                   </span>
@@ -211,7 +211,7 @@ export function Footer({
               <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--color-cream)]">
                 Policies
               </h3>
-              <ul className="mt-4 space-y-3 text-sm text-[var(--color-cream-muted)]">
+              <ul className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-[var(--color-cream-muted)] sm:mt-4 sm:block sm:space-y-3 sm:text-sm">
                 {POLICY_PAGE_TABS.map((item) => (
                   <li key={item.slug}>
                     <button
@@ -234,7 +234,7 @@ export function Footer({
             </h3>
 
             {sent ? (
-              <div className="mt-4 border border-[var(--color-accent-bright)]/45 bg-[var(--color-surface)] p-5">
+              <div className="mt-3 border border-[var(--color-accent-bright)]/45 bg-[var(--color-surface)] p-4 sm:mt-4 sm:p-5">
                 <div className="flex items-center gap-2.5 text-sm font-medium text-[var(--color-cream)]">
                   <Check className="h-4 w-4 text-[var(--color-accent-bright)]" />
                   <span>Message received, {name}.</span>
@@ -268,8 +268,8 @@ export function Footer({
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleContactSubmit} className="mt-4 space-y-3" noValidate>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <form onSubmit={handleContactSubmit} className="mt-3 space-y-2.5 sm:mt-4 sm:space-y-3" noValidate>
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                   <div>
                     <label htmlFor="contact-name" className="sr-only">
                       Your Name
@@ -280,7 +280,7 @@ export function Footer({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your Name"
-                      className="h-11 w-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/55 focus:border-[var(--color-accent-bright)] focus:outline-none"
+                      className="h-10 w-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/55 focus:border-[var(--color-accent-bright)] focus:outline-none sm:h-11 sm:px-3.5 sm:text-sm"
                     />
                   </div>
                   <div>
@@ -292,8 +292,8 @@ export function Footer({
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Phone / WhatsApp (+91)"
-                      className="h-11 w-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-sm text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/55 focus:border-[var(--color-accent-bright)] focus:outline-none"
+                      placeholder="Phone (+91)"
+                      className="h-10 w-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/55 focus:border-[var(--color-accent-bright)] focus:outline-none sm:h-11 sm:px-3.5 sm:text-sm"
                     />
                   </div>
                 </div>
@@ -303,11 +303,11 @@ export function Footer({
                   </label>
                   <textarea
                     id="contact-message"
-                    rows={3}
+                    rows={2}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Ask about sizing, phone models, or custom drops..."
-                    className="w-full border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 text-sm text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/55 focus:border-[var(--color-accent-bright)] focus:outline-none"
+                    className="w-full border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-xs text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/55 focus:border-[var(--color-accent-bright)] focus:outline-none sm:p-3.5 sm:text-sm"
                   />
                 </div>
                 {error && (
@@ -315,7 +315,7 @@ export function Footer({
                 )}
                 <button
                   type="submit"
-                  className="inline-flex h-11 items-center gap-2 bg-[var(--color-accent-bright)] px-6 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-cream)] transition-colors hover:bg-[var(--color-accent)]"
+                  className="inline-flex h-10 items-center gap-2 bg-[var(--color-accent-bright)] px-5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-cream)] transition-colors hover:bg-[var(--color-accent)] sm:h-11 sm:px-6 sm:tracking-[0.2em]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send Message</span>
@@ -326,7 +326,7 @@ export function Footer({
         </div>
 
         {/* Bottom Copyright */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-cream-muted)] sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-2.5 border-t border-[var(--color-border)] pt-5 text-xs text-[var(--color-cream-muted)] sm:mt-14 sm:flex-row sm:gap-3 sm:pt-6">
           <div className="flex items-center gap-4">
             <p>© 2026 Layerscart. All rights reserved.</p>
             <button

@@ -245,29 +245,29 @@ export function CustomCoverSection({
   return (
     <section
       id="custom-design"
-      className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-16 sm:py-24"
+      className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-8 sm:py-24"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-6 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Left Controls */}
-        <div className="lg:col-span-6">
-          <p className="text-xs uppercase tracking-[0.28em] text-[var(--color-accent-bright)]">
+        <div className="order-2 lg:order-1 lg:col-span-6">
+          <p className="text-[10px] uppercase tracking-[0.24em] text-[var(--color-accent-bright)] sm:text-xs sm:tracking-[0.28em]">
             Custom Cover Lab
           </p>
-          <h2 className="font-display mt-1 text-4xl leading-none text-[var(--color-cream)] sm:text-6xl">
+          <h2 className="font-display mt-0.5 text-3xl leading-none text-[var(--color-cream)] sm:mt-1 sm:text-6xl">
             DESIGN YOUR OWN COVER
           </h2>
-          <p className="font-serif-editorial mt-3 text-base italic text-[var(--color-cream)]/85">
+          <p className="font-serif-editorial mt-2 text-sm italic text-[var(--color-cream)]/85 sm:mt-3 sm:text-base">
             {TAGLINES.covers} Upload your artwork or photo, pinch/drag to position it, and we
             preserve your full original file with your order.
           </p>
 
-          <div className="mt-8 space-y-6">
+          <div className="mt-4 space-y-4 sm:mt-8 sm:space-y-6">
             {/* Upload Artwork */}
             <div>
-              <span className="block text-xs uppercase tracking-[0.18em] text-[var(--color-cream)]">
+              <span className="block text-[11px] uppercase tracking-[0.16em] text-[var(--color-cream)] sm:text-xs sm:tracking-[0.18em]">
                 1. Upload Photo or Pick a Preset
               </span>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
+              <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-3 sm:gap-3">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -279,9 +279,9 @@ export function CustomCoverSection({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--color-accent-bright)] bg-[var(--color-accent-bright)]/15 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-cream)] transition-colors hover:bg-[var(--color-accent-bright)]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 border border-[var(--color-accent-bright)] bg-[var(--color-accent-bright)]/15 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-cream)] transition-colors hover:bg-[var(--color-accent-bright)] sm:min-h-[44px] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-[0.18em]"
                 >
-                  <ImagePlus className="h-4 w-4" />
+                  <ImagePlus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span>Upload Photo</span>
                 </button>
 
@@ -304,7 +304,7 @@ export function CustomCoverSection({
                       setOffsetY(0);
                       setUploadError(null);
                     }}
-                    className={`min-h-[44px] border px-3.5 py-2 text-xs uppercase tracking-[0.14em] transition-colors ${
+                    className={`min-h-[38px] border px-2.5 py-1.5 text-[10px] uppercase tracking-[0.12em] transition-colors sm:min-h-[44px] sm:px-3.5 sm:py-2 sm:text-xs sm:tracking-[0.14em] ${
                       uploadedImage === preset.url
                         ? 'border-[var(--color-cream)] bg-[#1D1D1D] text-[var(--color-cream)]'
                         : 'border-[var(--color-border)] bg-[#0D0D0D] text-[var(--color-cream-muted)] hover:text-[var(--color-cream)]'
@@ -316,7 +316,7 @@ export function CustomCoverSection({
               </div>
 
               {uploadMeta.isUserUpload && (
-                <p className="mt-2.5 text-xs text-[var(--color-cream-muted)]">
+                <p className="mt-2 text-xs text-[var(--color-cream-muted)]">
                   Original preserved <span aria-hidden="true">·</span>{' '}
                   <span className="text-[var(--color-cream)]">{uploadMeta.fileName}</span>
                   {uploadMeta.naturalWidth > 0 && (
@@ -344,21 +344,21 @@ export function CustomCoverSection({
             </div>
 
             {/* Phone Model & Stamp */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               <div>
                 <label
                   htmlFor="custom-phone-model"
-                  className="block text-xs uppercase tracking-[0.18em] text-[var(--color-cream)]"
+                  className="block text-[11px] uppercase tracking-[0.16em] text-[var(--color-cream)] sm:text-xs sm:tracking-[0.18em]"
                 >
                   2. Phone Model
                 </label>
-                <div className="relative mt-2">
+                <div className="relative mt-1.5 sm:mt-2">
                   <Smartphone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-cream-muted)]" />
                   <select
                     id="custom-phone-model"
                     value={phoneModel}
                     onChange={(e) => setPhoneModel(e.target.value)}
-                    className="h-11 w-full border border-[var(--color-border-strong)] bg-[#0A0A0A] pl-9 pr-3 text-sm text-[var(--color-cream)] focus:border-[var(--color-accent-bright)] focus:outline-none"
+                    className="h-10 w-full border border-[var(--color-border-strong)] bg-[#0A0A0A] pl-9 pr-3 text-sm text-[var(--color-cream)] focus:border-[var(--color-accent-bright)] focus:outline-none sm:h-11"
                   >
                     {PHONE_MODELS.map((m) => (
                       <option key={m} value={m}>
@@ -372,7 +372,7 @@ export function CustomCoverSection({
               <div>
                 <label
                   htmlFor="custom-case-caption"
-                  className="block text-xs uppercase tracking-[0.18em] text-[var(--color-cream)]"
+                  className="block text-[11px] uppercase tracking-[0.16em] text-[var(--color-cream)] sm:text-xs sm:tracking-[0.18em]"
                 >
                   3. Signature Stamp (Optional)
                 </label>
@@ -383,23 +383,23 @@ export function CustomCoverSection({
                   value={customCaption}
                   onChange={(e) => setCustomCaption(e.target.value)}
                   placeholder="Your name or quote"
-                  className="mt-2 h-11 w-full border border-[var(--color-border-strong)] bg-[#0A0A0A] px-3.5 text-sm text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/50 focus:border-[var(--color-accent-bright)] focus:outline-none"
+                  className="mt-1.5 h-10 w-full border border-[var(--color-border-strong)] bg-[#0A0A0A] px-3 text-sm text-[var(--color-cream)] placeholder:text-[var(--color-cream-muted)]/50 focus:border-[var(--color-accent-bright)] focus:outline-none sm:mt-2 sm:h-11 sm:px-3.5"
                 />
               </div>
             </div>
 
             {/* Finish */}
             <div>
-              <span className="block text-xs uppercase tracking-[0.18em] text-[var(--color-cream)]">
+              <span className="block text-[11px] uppercase tracking-[0.16em] text-[var(--color-cream)] sm:text-xs sm:tracking-[0.18em]">
                 Case Finish
               </span>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="mt-1.5 flex flex-wrap gap-2 sm:mt-2">
                 {FINISH_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() => setFinish(opt)}
-                    className={`min-h-[40px] border px-3.5 py-2 text-xs uppercase tracking-[0.12em] transition-colors ${
+                    className={`min-h-[36px] border px-2.5 py-1.5 text-[10px] uppercase tracking-[0.1em] transition-colors sm:min-h-[40px] sm:px-3.5 sm:py-2 sm:text-xs sm:tracking-[0.12em] ${
                       finish.id === opt.id
                         ? 'border-[var(--color-accent-bright)] bg-[var(--color-accent-bright)] text-[var(--color-cream)]'
                         : 'border-[var(--color-border)] bg-[#0A0A0A] text-[var(--color-cream-muted)] hover:text-[var(--color-cream)]'
@@ -412,25 +412,25 @@ export function CustomCoverSection({
             </div>
 
             {/* Zoom & Move X/Y Controls */}
-            <div className="border border-[var(--color-border)] bg-[#0A0A0A]/80 p-4">
+            <div className="border border-[var(--color-border)] bg-[#0A0A0A]/80 p-3 sm:p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[var(--color-cream)]">
+                <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.15em] text-[var(--color-cream)] sm:gap-2 sm:text-xs sm:tracking-[0.18em]">
                   <Move className="h-3.5 w-3.5 text-[var(--color-accent-bright)]" />
                   <span>Zoom &amp; Position Photo</span>
                 </span>
                 <button
                   type="button"
                   onClick={handleResetTransform}
-                  className="inline-flex items-center gap-1.5 border border-[var(--color-border)] px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-[var(--color-cream-muted)] hover:border-[var(--color-cream)] hover:text-[var(--color-cream)]"
+                  className="inline-flex items-center gap-1 border border-[var(--color-border)] px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-[var(--color-cream-muted)] hover:border-[var(--color-cream)] hover:text-[var(--color-cream)] sm:gap-1.5 sm:px-2.5 sm:text-[11px] sm:tracking-[0.14em]"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>Center</span>
                 </button>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-3 gap-2.5 sm:mt-4 sm:gap-4">
                 <div>
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em]">
+                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.1em] sm:text-[11px] sm:tracking-[0.16em]">
                     <label htmlFor="artwork-zoom" className="text-[var(--color-cream-muted)]">
                       Zoom
                     </label>
@@ -443,12 +443,12 @@ export function CustomCoverSection({
                     max={220}
                     value={zoom}
                     onChange={(e) => setZoom(Number(e.target.value))}
-                    className="mt-2 w-full accent-[#D7191F]"
+                    className="mt-1.5 w-full accent-[#D7191F] sm:mt-2"
                   />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em]">
+                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.1em] sm:text-[11px] sm:tracking-[0.16em]">
                     <label htmlFor="artwork-move-x" className="text-[var(--color-cream-muted)]">
                       Move X
                     </label>
@@ -463,12 +463,12 @@ export function CustomCoverSection({
                     max={MAX_OFFSET}
                     value={offsetX}
                     onChange={(e) => setOffsetX(Number(e.target.value))}
-                    className="mt-2 w-full accent-[#D7191F]"
+                    className="mt-1.5 w-full accent-[#D7191F] sm:mt-2"
                   />
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.16em]">
+                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.1em] sm:text-[11px] sm:tracking-[0.16em]">
                     <label htmlFor="artwork-move-y" className="text-[var(--color-cream-muted)]">
                       Move Y
                     </label>
@@ -483,19 +483,19 @@ export function CustomCoverSection({
                     max={MAX_OFFSET}
                     value={offsetY}
                     onChange={(e) => setOffsetY(Number(e.target.value))}
-                    className="mt-2 w-full accent-[#D7191F]"
+                    className="mt-1.5 w-full accent-[#D7191F] sm:mt-2"
                   />
                 </div>
               </div>
             </div>
 
             {/* Submit Custom Cover */}
-            <div className="pt-1">
+            <div className="pt-0.5 sm:pt-1">
               <button
                 type="button"
                 onClick={handleAdd}
                 disabled={saving}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 bg-[var(--color-accent-bright)] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-cream)] transition-colors hover:bg-[var(--color-accent)] disabled:opacity-60 sm:w-auto"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 bg-[var(--color-accent-bright)] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-cream)] transition-colors hover:bg-[var(--color-accent)] disabled:opacity-60 sm:min-h-[48px] sm:w-auto sm:px-7 sm:py-3.5 sm:tracking-[0.2em]"
               >
                 {added ? (
                   <>
@@ -515,12 +515,12 @@ export function CustomCoverSection({
         </div>
 
         {/* Right Live Interactive Phone Case Preview Mockup */}
-        <div className="flex flex-col items-center justify-center lg:col-span-6">
-          <div className="relative flex w-full max-w-md flex-col items-center justify-center border border-[var(--color-border)] bg-[#0A0A0A] px-6 py-12">
+        <div className="order-1 flex flex-col items-center justify-center lg:order-2 lg:col-span-6">
+          <div className="relative flex w-full max-w-md flex-col items-center justify-center border border-[var(--color-border)] bg-[#0A0A0A] px-4 py-5 sm:px-6 sm:py-12">
             {/* Subtle Crimson Studio Backlight */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-72 w-72 rounded-full blur-[95px]"
+              className="pointer-events-none absolute h-52 w-52 rounded-full blur-[80px] sm:h-72 sm:w-72 sm:blur-[95px]"
               style={{ background: 'rgba(179, 20, 27, 0.32)' }}
             />
 
@@ -531,7 +531,7 @@ export function CustomCoverSection({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className={`relative z-10 h-[430px] w-[216px] touch-none select-none overflow-hidden rounded-[38px] border-[3px] border-[#2C2A28] shadow-[0_32px_64px_rgba(0,0,0,0.9)] transition-colors duration-200 ${
+              className={`relative z-10 h-[310px] w-[156px] touch-none select-none overflow-hidden rounded-[28px] border-[3px] border-[#2C2A28] shadow-[0_24px_48px_rgba(0,0,0,0.9)] transition-colors duration-200 sm:h-[430px] sm:w-[216px] sm:rounded-[38px] sm:shadow-[0_32px_64px_rgba(0,0,0,0.9)] ${
                 isDragging ? 'cursor-grabbing border-[var(--color-accent-bright)]/60' : 'cursor-grab'
               }`}
               style={{ backgroundColor: finish.frame }}
@@ -540,15 +540,15 @@ export function CustomCoverSection({
               {/* Side Hardware Buttons */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -left-[5px] top-24 h-10 w-[3px] rounded-l bg-[#3B3835]"
+                className="pointer-events-none absolute -left-[5px] top-16 h-8 w-[3px] rounded-l bg-[#3B3835] sm:top-24 sm:h-10"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -left-[5px] top-36 h-10 w-[3px] rounded-l bg-[#3B3835]"
+                className="pointer-events-none absolute -left-[5px] top-28 h-8 w-[3px] rounded-l bg-[#3B3835] sm:top-36 sm:h-10"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-[5px] top-28 h-14 w-[3px] rounded-r bg-[#3B3835]"
+                className="pointer-events-none absolute -right-[5px] top-20 h-11 w-[3px] rounded-r bg-[#3B3835] sm:top-28 sm:h-14"
               />
 
               {/* Uploaded Artwork Canvas with Zoom + Move X/Y */}
@@ -569,37 +569,37 @@ export function CustomCoverSection({
 
               {/* Adaptive Camera Module Cutout */}
               {isSamsung ? (
-                <div className="pointer-events-none absolute left-4 top-4 flex flex-col gap-1.5 rounded-2xl border border-white/15 bg-[#090909]/95 p-1.5 shadow-lg">
-                  <span className="h-4.5 w-4.5 rounded-full border border-white/25 bg-[#161616]" />
-                  <span className="h-4.5 w-4.5 rounded-full border border-white/25 bg-[#161616]" />
-                  <span className="h-4.5 w-4.5 rounded-full border border-white/25 bg-[#161616]" />
+                <div className="pointer-events-none absolute left-3 top-3 flex flex-col gap-1 rounded-xl border border-white/15 bg-[#090909]/95 p-1 shadow-lg sm:left-4 sm:top-4 sm:gap-1.5 sm:rounded-2xl sm:p-1.5">
+                  <span className="h-3.5 w-3.5 rounded-full border border-white/25 bg-[#161616] sm:h-4.5 sm:w-4.5" />
+                  <span className="h-3.5 w-3.5 rounded-full border border-white/25 bg-[#161616] sm:h-4.5 sm:w-4.5" />
+                  <span className="h-3.5 w-3.5 rounded-full border border-white/25 bg-[#161616] sm:h-4.5 sm:w-4.5" />
                 </div>
               ) : isOnePlusOrRealme ? (
-                <div className="pointer-events-none absolute left-1/2 top-4 flex h-16 w-16 -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/20 bg-[#090909]/95 p-2 shadow-lg">
-                  <span className="h-4 w-4 rounded-full border border-white/25 bg-[#161616]" />
-                  <span className="h-4 w-4 rounded-full border border-white/25 bg-[#161616]" />
-                  <span className="h-4 w-4 rounded-full border border-white/25 bg-[#161616]" />
+                <div className="pointer-events-none absolute left-1/2 top-3 flex h-12 w-12 -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-full border border-white/20 bg-[#090909]/95 p-1.5 shadow-lg sm:top-4 sm:h-16 sm:w-16 sm:gap-1.5 sm:p-2">
+                  <span className="h-3 w-3 rounded-full border border-white/25 bg-[#161616] sm:h-4 sm:w-4" />
+                  <span className="h-3 w-3 rounded-full border border-white/25 bg-[#161616] sm:h-4 sm:w-4" />
+                  <span className="h-3 w-3 rounded-full border border-white/25 bg-[#161616] sm:h-4 sm:w-4" />
                 </div>
               ) : (
-                <div className="pointer-events-none absolute left-3.5 top-3.5 grid grid-cols-2 gap-1.5 rounded-[20px] border border-white/20 bg-[#0A0A0A]/95 p-2 shadow-lg">
-                  <span className="h-5 w-5 rounded-full border border-white/25 bg-[#161616]" />
-                  <span className="h-5 w-5 rounded-full border border-white/25 bg-[#161616]" />
-                  <span className="h-5 w-5 rounded-full border border-white/25 bg-[#161616]" />
-                  <span className="m-auto h-2 w-2 rounded-full bg-[#F3E9DC]/50" />
+                <div className="pointer-events-none absolute left-2.5 top-2.5 grid grid-cols-2 gap-1 rounded-[14px] border border-white/20 bg-[#0A0A0A]/95 p-1.5 shadow-lg sm:left-3.5 sm:top-3.5 sm:gap-1.5 sm:rounded-[20px] sm:p-2">
+                  <span className="h-3.5 w-3.5 rounded-full border border-white/25 bg-[#161616] sm:h-5 sm:w-5" />
+                  <span className="h-3.5 w-3.5 rounded-full border border-white/25 bg-[#161616] sm:h-5 sm:w-5" />
+                  <span className="h-3.5 w-3.5 rounded-full border border-white/25 bg-[#161616] sm:h-5 sm:w-5" />
+                  <span className="m-auto h-1.5 w-1.5 rounded-full bg-[#F3E9DC]/50 sm:h-2 sm:w-2" />
                 </div>
               )}
 
               {/* Bottom Signature Stamp */}
               {customCaption.trim() && (
-                <div className="pointer-events-none absolute inset-x-3 bottom-4 border-t border-white/25 bg-black/55 px-2.5 py-1.5 text-center backdrop-blur-xs">
-                  <p className="truncate text-[9px] font-medium uppercase tracking-[0.26em] text-[#F3E9DC]">
+                <div className="pointer-events-none absolute inset-x-2.5 bottom-3 border-t border-white/25 bg-black/55 px-2 py-1 text-center backdrop-blur-xs sm:inset-x-3 sm:bottom-4 sm:px-2.5 sm:py-1.5">
+                  <p className="truncate text-[8px] font-medium uppercase tracking-[0.22em] text-[#F3E9DC] sm:text-[9px] sm:tracking-[0.26em]">
                     {customCaption}
                   </p>
                 </div>
               )}
             </div>
 
-            <p className="relative z-10 mt-6 text-center text-xs uppercase tracking-[0.2em] text-[var(--color-cream-muted)]">
+            <p className="relative z-10 mt-3 text-center text-[10px] uppercase tracking-[0.16em] text-[var(--color-cream-muted)] sm:mt-6 sm:text-xs sm:tracking-[0.2em]">
               Drag Photo to Move <span aria-hidden="true">·</span> {phoneModel}
             </p>
           </div>
